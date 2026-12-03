@@ -1,2 +1,4 @@
 .DS_Store
 __pycache__/
+shared/skills/viz/assets/spike/spike.html
+shared/skills/viz/assets/spike/artifact.html

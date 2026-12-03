@@ -50,7 +50,7 @@ This is my live setup: the skills, global instructions and scripts I run Claude 
 | `council` | [council](claude/skills/council/SKILL.md) | Three reviewers score the work out of ten |
 | `catchup` | [catchup](claude/skills/catchup/SKILL.md) | A ranked, read-only briefing of what needs you |
 | `hill climb` and a goal | [hill-climb](claude/skills/hill-climb/SKILL.md) | Small scored steps. Wins are kept, losses undone |
-| `viz` | [viz](shared/skills/viz/SKILL.md) | A chart or diagram in black, gray and white |
+| `viz` | [viz](shared/skills/viz/SKILL.md) | A chart, diagram or spike page in black, gray and white |
 | `draft a message to` | [writing](shared/skills/writing/SKILL.md) | Short, plain text that waits for your approval |
 
 The first five need T3 Code and both subscriptions. [beam](shared/skills/beam/SKILL.md), [hook](shared/skills/hook/SKILL.md), [keep](shared/skills/keep/SKILL.md), [reach](shared/skills/reach/SKILL.md) and [site](shared/skills/site/SKILL.md) teach an agent to use my tools of the same names.
