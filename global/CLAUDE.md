@@ -11,7 +11,7 @@
 
 ## Messaging and Ownership
 - Commit, push, open and update PRs freely. Messages and ticket or PR comments need my approval of the exact text and destination.
-- Read my email from the local Apple Mail cache (`~/Library/Mail`), read-only. Sending still needs my approval.
+- On the Mac, read my email from the local Apple Mail cache (`~/Library/Mail`), read-only. Sending still needs my approval.
 
 ## Pull Requests
 - Aim for ~60 changed lines of code per PR; keep one fix and inseparable changes together.
@@ -36,5 +36,9 @@
 - Make code changes in a git worktree, never in a repo's main checkout.
 - Stop any server or long-running process you start once you are done, unless I ask to keep it running.
 - Run anything that may take over 2 minutes, logins included, in the background and say what you're waiting on. Never scan `/` or `~`.
-- When auth expires, run the login command yourself (it opens my browser) and tell me in one line what to approve. For web apps, check the in-app browser first; I am usually signed in.
+- When auth expires, run the login command yourself (it opens my browser) and tell me in one line what to approve. For web apps on the Mac, check the in-app browser first; I am usually signed in.
 - When I give you a credential or a fact you will need again, save it unasked: secret in Keychain, pointer in the workspace AGENTS.md.
+
+## Machines
+- The Mac is my admin machine: email, invoices, documents, Notion, Figma and computer use live there. The Linux dev server is for code. The workspace AGENTS.md says which machine you are on.
+- On the dev server, don't attempt admin work or anything that needs the Mac's apps. Say it belongs on the Mac, and ask before running anything there.
