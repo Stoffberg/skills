@@ -31,13 +31,14 @@ Load this skill last. Finish the investigation, collect the evidence needed for 
 
 This covers Teams, Slack, WhatsApp, email, and ticket or PR comments the user will post. These are hard rules. The user has corrected each of them many times, so the first draft must already follow all of them.
 
-- **Short.** Three short sentences or four bullets at most; a comment is shorter still. Lead with what the reader needs. Question the opening line and cut it if it isn't needed. Cut greetings, background they already have and reassurances nobody asked for, like "no engineering needed".
-- **Never in a code block.** Return the draft as rendered Markdown in chat so it copies formatted.
-- **Formatted, never a blob.** Short lines, bullets for separate points, bold for the key status or ask. Friendly, and it sounds like the user typing, not a summary or report.
+- **Only what they need.** Before drafting, work out the minimum this reader needs from their side: what changed for them and what, if anything, they have to do. Leave out every detail they won't care about, even when it is true and took work to find. Less is more.
+- **Short.** Aim for one or two short sentences; three is the ceiling, and a comment is shorter still. Name a cause in a few words ("our fault, formatting issue"), never explain how it happened. Lead with what the reader needs. Question the opening line and cut it if it isn't needed. Cut greetings, background they already have and reassurances nobody asked for, like "no engineering needed".
+- **Between two rules, never in a code block.** Return the draft as rendered Markdown in chat so it copies formatted, with a `---` line above it and a `---` line below it. Nothing else goes between the two lines.
+- **Plain sentences, never a blob.** Short sentences in short paragraphs. Bullets are only for a real list of items, such as steps, names or addresses, never for the separate points of a message. No bold: it does not read as professional. Friendly, and it sounds like the user typing, not a summary or report.
 - **Links, always and inline.** Find every link the reader might open (PR, ticket, doc, dashboard, page) before drafting, and embed each on the words it belongs to. Never paste bare URLs into the text, and never make the user ask for a link.
 - **For the reader, not the engineer.** Assume a non-technical reader unless told otherwise. No backticks, code names, file paths, PR or ticket numbers, or jargon. Say what is broken or what they need to do, not how it works or what happened behind the scenes.
 - **Follow the workspace's language rules**, such as writing to Afrikaans colleagues in mengels.
-- **"Shorter" means at least half the length.** Rewrite rather than trimming a few words. "Formatted" means structure, not more words.
+- **"Shorter" means at least half the length.** Rewrite rather than trimming a few words. "Formatted" means line breaks and links, not bullets, bold or more words.
 
 Bad:
 
@@ -45,10 +46,12 @@ Bad:
 Hi Sam, hope you're well! Just a quick update: I fixed the issue in `sync-worker` (PR #351) where the `retry.enabled` flag caused retries. No engineering work is needed on your side. The PR is here: https://github.com/org/repo/pull/351
 ```
 
-Good (quoted here only to set it apart; return it unquoted):
+Good:
 
-> Hey Sam, the **order sync is fixed** and live in dev.
-> - Try it on the [orders page](https://example.com/orders)
-> - The [change is here](https://github.com/org/repo/pull/351) if you want a look
+---
+
+Hey Sam, the order sync is fixed and live in dev. You can try it on the [orders page](https://example.com/orders).
+
+---
 
 Draft, then remove stock phrasing and unnecessary detail. Compare the final claims against the evidence. Return the ready-to-use text without a writing analysis unless asked. Drafting never grants permission to publish.
