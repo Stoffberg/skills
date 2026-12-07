@@ -21,8 +21,6 @@ I start a climb and leave:
   once. I read a question I must answer (money, access, hardware, a bar no
   design can reach) and the report.
 - Keep the state on disk (`status`, `notes.md`), not in chat.
-- Never wait with a sleep loop. Run long commands in the background.
-- Other threads share this machine. Run one heavy check at a time.
 
 `CLIMB` is the absolute path of `scripts/climb.py` next to this file. Write
 the full path into each command and run it from inside the target repo. The

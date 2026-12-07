@@ -6,8 +6,7 @@
 - Claude only: when I mention computer use, delegate it to a GPT 6.2 Sol subagent.
 - A diagnosis states what you confirmed, with the evidence, and what is still a guess. Never present a guess as the cause.
 - When I refer to earlier work, or you lack context, credentials or a past decision, search my past threads in this workspace (Claude and Codex) before asking or answering.
-- Show screenshots and images inline in this chat. Charts and diagrams get no subtitles, captions or footnotes.
-- Visualizations are interactive: details in a floating tooltip over generous, gap-free hover areas, and nothing on the page shifts on hover, click or toggle. Follow the `viz` skill.
+- Show screenshots and images inline in this chat. Draw every chart and diagram with the `viz` skill, whatever other chart guidance says.
 
 ## Messaging and Ownership
 - Commit, push, open and update PRs freely. Messages and ticket or PR comments need my approval of the exact text and destination.
@@ -34,10 +33,12 @@
 - Use `ws` for workspace-scoped git, GitHub, cloud, and Jira commands.
 - Never cross workspace credentials or data, and don't work outside the workspace you were started in without explicit approval.
 - Make code changes in a git worktree, never in a repo's main checkout.
+- Delete a branch, tag, worktree or file only by its exact name, and only one you made. Never by pattern, loop or "everything except main": other local branches are my unpushed work.
+- Other agents share the machine. Run one heavy command (install, build, test run, typecheck, browser run) at a time and cap its parallelism.
 - Stop any server or long-running process you start once you are done, unless I ask to keep it running.
 - Run anything that may take over 2 minutes, logins included, in the background and say what you're waiting on. Never scan `/` or `~`.
 - When auth expires, run the login command yourself (it opens my browser) and tell me in one line what to approve. For web apps on the Mac, check the in-app browser first; I am usually signed in.
-- When I give you a credential or a fact you will need again, save it unasked: secret in Keychain, pointer in the workspace AGENTS.md.
+- When I give you a credential or a fact you will need again, save it unasked: secret in the Keychain on the Mac or where the workspace AGENTS.md keeps secrets, pointer in that AGENTS.md.
 
 ## Machines
 - The Mac is my admin machine: email, invoices, documents, Notion, Figma and computer use live there. The Linux dev server is for code. The workspace AGENTS.md says which machine you are on.

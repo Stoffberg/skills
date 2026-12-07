@@ -68,6 +68,28 @@ now: check CI / test: SUCCESS
 
 `pr-wait --help` lists the events. It calls `ws gh` and `ws az`; swap those for `gh` and `az`.
 
+## Hooks
+
+Rules a script can check live in [`claude/hooks/`](claude/hooks), not in the instructions:
+
+| Hook | Runs before | Does |
+| --- | --- | --- |
+| [check-pr-watch.sh](claude/hooks/check-pr-watch.sh) | `watch_pull_request` | Sends PRs T3 cannot read to `pr-wait` |
+| [refuse-bulk-delete.sh](claude/hooks/refuse-bulk-delete.sh) | `Bash` | Refuses deleting branches, tags or worktrees by pattern or loop |
+| [wait-for-room.sh](claude/hooks/wait-for-room.sh) | `Bash` | Holds an install, build or test run until a shared Linux machine has room |
+
+Wire them in `~/.claude/settings.json`:
+
+```json
+"PreToolUse": [
+  { "matcher": "mcp__t3-code__watch_pull_request", "hooks": [{ "type": "command", "command": "~/skills/claude/hooks/check-pr-watch.sh" }] },
+  { "matcher": "Bash", "hooks": [
+    { "type": "command", "command": "~/skills/claude/hooks/refuse-bulk-delete.sh" },
+    { "type": "command", "command": "~/skills/claude/hooks/wait-for-room.sh", "timeout": 600 }
+  ] }
+]
+```
+
 ## How it works
 
 <img src="docs/how-a-change-lands.png" alt="You say full send and leave. Claude scopes, builds, proves, reviews, files, babysits and merges. Through T3 Code, GPT Sol reviews the change and a watcher wakes Claude when the pull request changes. You come back to a report." width="100%">

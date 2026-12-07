@@ -94,7 +94,7 @@ Unwatch every PR, then send:
 - Every PR link on its own line with its state: merged (with the merge
   commit), ready to merge, waiting for approval, or blocked.
 - Ticket links, what changed, the proof, the `sol-loop` result, the
-  decisions you made, and any follow-ups left.
+  decisions you made, and anything left that only the user can do.
 
 If you drafted replies, ask with `AskUserQuestion` instead, giving the exact
 text and destination of each: post them and resolve their threads
