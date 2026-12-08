@@ -70,15 +70,15 @@ PR unmerged and start the final message with the question.
    on, its link, and when you check next. On each wake, act only on checks
    and comments newer than the latest push. Verify each finding against the
    source and tell real failures from flakes. Fix real ones, prove the fix,
-   re-run `sol-loop` and push. Decline edge-case guards, extra tests,
-   compatibility shims and small performance tweaks, and draft a short reply
-   with the reason for the report. Keep the branch rebased on the default
+   run `sol-loop` on that fix and push. Edge-case guards, extra tests,
+   compatibility shims and small performance tweaks are `later`: do not fix
+   them; list them and draft a short reply with the reason for the report. Keep the branch rebased on the default
    branch; the watcher does not report BEHIND. Never wait for reviews, and
    never re-watch in a tight loop. With no PR watcher, go to the report.
 7. **Merge** when all of this is true on the latest head: proof covers the
-   whole diff; for code, the Verifier approved the current diff (any change
-   since, including conflict fixes, needs another round; a clean rebase does
-   not); required checks are green; every review comment is fixed or has a
+   whole diff; for code, `sol-loop` left no blocker open on the current diff
+   (any change since, including conflict fixes, needs `sol-loop` on that
+   change; a clean rebase does not); required checks are green; every review comment is fixed or has a
    drafted reply; no human review requests changes; and the branch is up to
    date and mergeable after a fresh `git fetch`. Use the repo's usual merge
    method, never `--admin` or another bypass, and confirm it merged. If a
@@ -93,8 +93,9 @@ Unwatch every PR, then send:
 
 - Every PR link on its own line with its state: merged (with the merge
   commit), ready to merge, waiting for approval, or blocked.
-- Ticket links, what changed, the proof, the `sol-loop` result, the
-  decisions you made, and anything left that only the user can do.
+- Ticket links, what changed, the proof, the `sol-loop` result and its
+  `later` list, the decisions you made, and anything left that only the user
+  can do.
 
 If you drafted replies, ask with `AskUserQuestion` instead, giving the exact
 text and destination of each: post them and resolve their threads

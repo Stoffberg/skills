@@ -1,92 +1,114 @@
 ---
 name: sol-loop
-description: Review a code change with the Verifier in a loop until both agents agree. Use before calling any code change done or filing/updating a PR, and when the user says "sol loop".
+description: Review a code change with the Verifier - one review, one fix pass, and only proven findings block. Use before calling any code change done or filing/updating a PR, and when the user says "sol loop".
 ---
 
 # sol-loop
 
-Have the Verifier review your change in a loop before a PR is filed or
-updated. Make the smallest changes that answer its findings, watch for scope
-creep, and push back when it is wrong.
+Have the Verifier review your change once before a PR is filed or updated.
+The goal is less code: fix what is proven wrong, cut what the intent does not
+need, and list the rest for the user. Correct is not the same as needed.
 
 ## Budget
 
-- 3 rounds. Round 1 is full; later rounds cover only changed code and open
-  findings.
-- Extend to 5 only for security, permissions, auth, data loss or
-  state/concurrency while a blocker or should is still open with evidence,
-  or when the user asks.
-- Stop early when a round returns only nits. Declined nits and comment, doc
-  or format-only fixes need no new round.
+- One review, one fix pass. The Verifier then checks only the fixed findings
+  and raises nothing new.
+- One extra review only when the change touches auth, permissions, data loss
+  or concurrency and a blocker is still open with evidence.
+- Growth cap: fixes made in answer to the review may add at most 20% of the
+  change's added lines, and never more than 100. Removals do not count.
 - One reviewer. The Verifier starts no subagents.
 - Keep a ledger: id, severity, outcome.
+
+## Severities
+
+- `blocker`: the intended behaviour is proven wrong. It needs evidence the
+  Lead can run: a failing test, a command with its output, or a named check
+  that is violated. "This could happen" cannot block.
+- `remove`: code, tests, guards, options or abstractions the intent does not
+  need. Apply these; they shrink the change.
+- `later`: everything else. Rare cases, speculative performance, extra
+  compatibility, defensive guards, hardening, anything outside the intent.
+  Never fixed in this change; listed in the report.
+
+Not reported at all: issues that existed before the change, style, anything
+the linter, type checker or tests already catch, and cases that depend on
+inputs or state the intent does not mention.
 
 ## 1. Scope
 
 The change is the diff from its base to the working tree, untracked files
 included. The base is the merge base with the PR's base branch, or with the
-default branch when there is no PR. Use the same diff command every round.
+default branch when there is no PR. Use the same diff command throughout.
 
 Do not stash, discard or include unrelated changes. Limit the review to this
 change's paths; if they don't separate cleanly, stop and ask. State the
 intent and what is out of scope in a sentence or two. Run the covering checks
 first, and do not send code this change breaks.
 
+Record the size: `git add -N` any untracked files, then
+`git diff --shortstat <base>`. Its insertions are the baseline for the cap.
+Write down the proof you already have: what you ran and what you observed.
+
 ## 2. Start the Verifier
 
 Use the Verifier from the Roles table in the global instructions, unless the
-user named a model. Start a fresh review delegate every round. If nothing can
-run the Verifier, report the blocker; do not substitute another role's model.
+user named a model, with a fresh delegate for the review and for the check.
+If nothing can run the Verifier, report the blocker; do not substitute
+another role's model.
 
 Do not edit the scoped files while a review runs. A timeout, an error or no
 reply is not approval: cancel it and restart with the ledger.
 
-Round 1 brief (the delegate gets no history):
+Brief (the delegate gets no history):
 
 ```
 Review only. Do not edit, commit, push, comment on PRs, or start subagents.
 Repo: <abs path> Base: <sha> Intent: <intent> Out of scope: <scope> Checks: <results>
+Evidence: <what was run> -> <what was observed>
 See: git diff <base> [-- <paths>]; git status --short (read untracked).
-Read surrounding code. Find bugs, broken callers, mismatch with intent.
-Skip style unless it hides a bug. Hold to the smallest change. Flag code,
-tests, or guards the intent does not need. Other paths, rare cases, small
-perf, extra compat: nits.
-blocker = intended case wrong. should = real bug callers will hit, in intent. nit = rest.
+First: does the evidence prove the intent? Then read the diff and
+surrounding code for bugs, broken callers, mismatch with intent.
+blocker = intent proven wrong. Attach a failing test, a command and its
+output, or the named check violated, that I can run. No evidence, no blocker.
+remove = code, tests, guards, options, abstractions the intent does not need.
+later = rest: rare cases, perf, compat, guards, hardening, outside intent.
+Do not report: pre-existing issues, style, what lint/types/tests catch,
+inputs or state the intent does not mention.
 Reply:
 VERDICT: APPROVE or CHANGES
-S1 [blocker|should|nit] <file>:<line> <claim>. Fix: <suggestion> (stable ids)
+S1 [blocker|remove|later] <file>:<line> <claim>. Evidence: <how to run>. Fix: <suggestion> (stable ids)
 ```
 
-## 3. Answer findings
+## 3. Answer findings once
 
-Check each finding and its severity yourself. Another path, a rare case or a
-small cost is a nit, whatever label it came with.
+Check each finding and its severity yourself. Without runnable evidence it is
+`later`, whatever label it came with.
 
-- Agree: make the smallest fix. Prefer deleting or narrowing over a new
-  lock, cache, helper or option. Add no tests unless the user asked.
-- Disagree: say why, with evidence (file:line, test, output).
-- Out of scope or nit: decline in one line.
+- `blocker`: reproduce it first; if it does not reproduce, decline it with
+  what you ran. Otherwise make the smallest fix. Prefer deleting or narrowing
+  over a new lock, cache, helper or option. Add no tests unless the user
+  asked.
+- `remove`: apply it.
+- `later`: do not fix it. Put it on the report's list.
 
-Update the ledger and re-run the checks. If the review grew the diff, cut
-first. Do not agree just to end the loop.
+Update the ledger and re-run the checks. Measure again with the same
+`git diff --shortstat <base>`. If a real blocker cannot be fixed inside the
+cap, stop and ask the user: the change probably needs splitting or a
+different design. Do not agree just to end the review.
 
-## 4. Next round
+## 4. Check the fixes, then stop
 
-Start one only while budget remains and a blocker or should is open, or
-behaviour code changed since the last approval. Send the round 1 brief, the
-ledger (`fixed:` / `disagree:` / `declined:` with evidence) and the change
-since last round. Tell the Verifier: open ids and changed code only, and mark
-each old id `resolved` or `still open: <reason>`.
+If anything changed since the review, send the brief, the ledger (`fixed:` /
+`declined:` with evidence) and the change since. Tell the Verifier: check
+only the fixed ids, mark each `resolved` or `still open: <reason>`, and raise
+nothing new.
 
-## 5. Stop
+Done: no blocker open and no concern of your own. Anything still open goes to
+the user with both sides in two or three lines each.
 
-Agreed: APPROVE on the current behaviour diff, no blocker or should open,
-and no concern of your own. Stuck: an item is still disputed after two
-replies, or the budget ends. Show both sides in two or three lines each and
-let the user decide. Running out of budget is not approval.
-
-Do not push during the loop. Never mention the review, the Verifier or any
+Do not push during the review. Never mention the review, the Verifier or any
 model in commits, PR descriptions or comments.
 
-Report: rounds, model, what changed because of the Verifier, fixed and
-declined findings with reasons, and whether you pushed.
+Report: model, findings fixed and declined with reasons, added lines before
+the review and after it, the `later` list, and whether you pushed.

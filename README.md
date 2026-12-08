@@ -46,7 +46,7 @@ This is my live setup: the skills, global instructions and scripts I run Claude 
 | --- | --- | --- |
 | `full send` and a ticket | [full-send](claude/skills/full-send/SKILL.md) | The work goes to a merged PR. No comments, migrations or production |
 | `full stop` | [full-stop](claude/skills/full-stop/SKILL.md) | The same, stopped with the PR ready for you to merge |
-| `sol loop` | [sol-loop](claude/skills/sol-loop/SKILL.md) | The Verifier reviews the change in rounds until both agents agree |
+| `sol loop` | [sol-loop](claude/skills/sol-loop/SKILL.md) | The Verifier reviews the change once; findings need evidence to block |
 | `council` | [council](claude/skills/council/SKILL.md) | Three reviewers score the work out of ten |
 | `catchup` | [catchup](claude/skills/catchup/SKILL.md) | A ranked, read-only briefing of what needs you |
 | `hill climb` and a goal | [hill-climb](claude/skills/hill-climb/SKILL.md) | Small scored steps. Wins are kept, losses undone |
