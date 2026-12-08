@@ -18,7 +18,7 @@
 
 ---
 
-Say `full send` with a ticket link and walk away. Claude builds the smallest change, proves it in the real workflow, has GPT Sol review it, opens the PR, babysits the checks and merges. You come back to a report.
+Say `full send` with a ticket link and walk away. The Lead has the Builder make the smallest change, proves it in the real workflow, has the Verifier review it, opens the PR, babysits the checks and merges. You come back to a report. Skills name these roles; the [Roles](global/CLAUDE.md#roles) section maps each to a model.
 
 ```text
 > full send https://github.com/org/repo/issues/350
@@ -35,7 +35,7 @@ This is my live setup: the skills, global instructions and scripts I run Claude 
 ## Requirements
 
 - **T3 Code.** It is important to run this in [T3 Code](https://t3.codes). The skills start reviewers and wait on pull requests through T3's tools.
-- **A Claude subscription and a Codex subscription.** Claude builds, GPT Sol reviews. Neither is swapped for another model.
+- **Access to every model in the [Roles](global/CLAUDE.md#roles) section.** The Builder builds, the Verifier reviews. No role's model is swapped for another role's.
 - **macOS**, with `gh`, `jq` and `python3`.
 
 `ws` appears in a few skills and is not included. It is a private wrapper that picks the right account for the folder I am in. Plain `gh` and `git` do the same job with one account.
@@ -46,14 +46,14 @@ This is my live setup: the skills, global instructions and scripts I run Claude 
 | --- | --- | --- |
 | `full send` and a ticket | [full-send](claude/skills/full-send/SKILL.md) | The work goes to a merged PR. No comments, migrations or production |
 | `full stop` | [full-stop](claude/skills/full-stop/SKILL.md) | The same, stopped with the PR ready for you to merge |
-| `sol loop` | [sol-loop](claude/skills/sol-loop/SKILL.md) | GPT Sol reviews the change in rounds until both agents agree |
+| `sol loop` | [sol-loop](claude/skills/sol-loop/SKILL.md) | The Verifier reviews the change in rounds until both agents agree |
 | `council` | [council](claude/skills/council/SKILL.md) | Three reviewers score the work out of ten |
 | `catchup` | [catchup](claude/skills/catchup/SKILL.md) | A ranked, read-only briefing of what needs you |
 | `hill climb` and a goal | [hill-climb](claude/skills/hill-climb/SKILL.md) | Small scored steps. Wins are kept, losses undone |
 | `viz` | [viz](shared/skills/viz/SKILL.md) | A chart, diagram or spike page in black, gray and white |
 | `draft a message to` | [writing](shared/skills/writing/SKILL.md) | Short, plain text that waits for your approval |
 
-The first five need T3 Code and both subscriptions. [beam](shared/skills/beam/SKILL.md), [hook](shared/skills/hook/SKILL.md), [keep](shared/skills/keep/SKILL.md), [reach](shared/skills/reach/SKILL.md) and [site](shared/skills/site/SKILL.md) teach an agent to use my tools of the same names.
+The first five need T3 Code and those models. [beam](shared/skills/beam/SKILL.md), [hook](shared/skills/hook/SKILL.md), [keep](shared/skills/keep/SKILL.md), [reach](shared/skills/reach/SKILL.md) and [site](shared/skills/site/SKILL.md) teach an agent to use my tools of the same names.
 
 ## pr-wait
 
@@ -92,9 +92,9 @@ Wire them in `~/.claude/settings.json`:
 
 ## How it works
 
-<img src="docs/how-a-change-lands.png" alt="You say full send and leave. Claude scopes, builds, proves, reviews, files, babysits and merges. Through T3 Code, GPT Sol reviews the change and a watcher wakes Claude when the pull request changes. You come back to a report." width="100%">
+<img src="docs/how-a-change-lands.png" alt="You say full send and leave. The Lead scopes, builds, proves, reviews, files, babysits and merges. Through T3 Code, the Verifier reviews the change and a watcher wakes the Lead when the pull request changes. You come back to a report." width="100%">
 
-Claude works in a T3 Code thread. T3 starts the GPT Sol reviewer and wakes the thread when the PR changes, so nothing polls. [`global/CLAUDE.md`](global/CLAUDE.md) is the one file both agents read on every thread.
+The Lead works in a T3 Code thread. T3 starts the Verifier and wakes the thread when the PR changes, so nothing polls. [`global/CLAUDE.md`](global/CLAUDE.md) is the one file every agent reads on every thread, and its [Roles](global/CLAUDE.md#roles) section names the model behind each role.
 
 ## Install
 
@@ -104,6 +104,8 @@ Each skill is a folder with a `SKILL.md`. `claude/` holds the skills only Claude
 git clone https://github.com/Stoffberg/skills ~/skills
 ln -s ~/skills/shared/skills/viz ~/.claude/skills/viz
 ln -s ~/skills/shared/skills/viz ~/.codex/skills/viz
+ln -s ~/skills/global/CLAUDE.md ~/.gemini/AGENTS.md
+ln -s ~/skills/shared/skills/viz ~/.gemini/config/skills/viz
 ```
 
 ## License

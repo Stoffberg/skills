@@ -76,13 +76,13 @@ PR unmerged and start the final message with the question.
    branch; the watcher does not report BEHIND. Never wait for reviews, and
    never re-watch in a tight loop. With no PR watcher, go to the report.
 7. **Merge** when all of this is true on the latest head: proof covers the
-   whole diff; for code, Sol approved the current diff (any change since,
-   including conflict fixes, needs another round; a clean rebase does not);
-   required checks are green; every review comment is fixed or has a drafted
-   reply; no human review requests changes; and the branch is up to date and
-   mergeable after a fresh `git fetch`. Use the repo's usual merge method,
-   never `--admin` or another bypass, and confirm it merged. If a required
-   approval is missing, go to the report.
+   whole diff; for code, the Verifier approved the current diff (any change
+   since, including conflict fixes, needs another round; a clean rebase does
+   not); required checks are green; every review comment is fixed or has a
+   drafted reply; no human review requests changes; and the branch is up to
+   date and mergeable after a fresh `git fetch`. Use the repo's usual merge
+   method, never `--admin` or another bypass, and confirm it merged. If a
+   required approval is missing, go to the report.
 8. **After the merge,** do the follow-up work the goal needs through the same
    steps. Once the change is verified in dev, move the ticket to the
    next state the workspace's AGENTS.md names for that, without a comment.
