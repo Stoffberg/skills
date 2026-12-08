@@ -46,7 +46,7 @@ change's paths; if they don't separate cleanly, stop and ask. State the
 intent and what is out of scope in a sentence or two. Run the covering checks
 first, and do not send code this change breaks.
 
-Record the size: `git add -N` any untracked files, then
+Record the size: `git add -N` this change's untracked files, then
 `git diff --shortstat <base>`. Its insertions are the baseline for the cap.
 Write down the proof you already have: what you ran and what you observed.
 
