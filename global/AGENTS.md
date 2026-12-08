@@ -14,7 +14,7 @@
 - Lead: the agent I am talking to in the thread. I start new work on Gemini 4 Neon (`antigravity` provider).
 - Builder: Claude Opus 5.5, fast mode, high effort. Writes the code the Lead hands it.
 - Advisor: Claude Mythos 5.2 where the provider offers it, else Claude Fable 5.2. For high-level questions and second opinions; it does not write the change.
-- Verifier: Gemini 4 Carbon, high (`antigravity` provider). Interim choice. Reviews a change; it is never the model that built it.
+- Verifier: Gemini 4 Neon, high (`antigravity` provider) by default, and medium for the fix-check pass; escalate to Gemini 4 Carbon, high when the change touches auth, payments, permissions, security, concurrency, data loss, or home/infra scripts. Reviews a change; it is never the model that built it.
 - Resolve a role to a provider and model with `orchestrator_capabilities` at the time of use. If a role's model is unavailable, say so and stop; never swap in another role's model.
 - The Lead runs `verify` itself, automatically inside `develop` and on any code change; Builders and other delegates never start it. The Lead may invoke `advise` and `correct` unasked when the situation warrants it.
 
