@@ -1,7 +1,6 @@
 ---
 name: trim
-description: Cut a diff or files down to what the behaviour needs, keeping behaviour identical. Use when the user says "trim", "simplify", "cut bloat" or "clean up this diff".
-disable-model-invocation: true
+description: Trigger this only when the user asks to trim ("trim", "simplify", "cut bloat", "clean up this diff") - cut a diff or files down to what the behaviour needs, keeping behaviour identical.
 ---
 
 # Trim

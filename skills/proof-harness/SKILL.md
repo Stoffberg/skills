@@ -1,7 +1,6 @@
 ---
 name: proof-harness
-description: Create or maintain a repo's proof harness - the instructions an agent follows to launch the app, drive its critical user flows and capture evidence. Use when the user says "proof harness", "create a proof harness" or "maintain the proof harness".
-disable-model-invocation: true
+description: Trigger this only when the user asks to create or maintain a proof harness ("proof harness", "create a proof harness", "maintain the proof harness") - the instructions an agent follows to launch a repo's app, drive its critical user flows and capture evidence.
 ---
 
 # Proof harness

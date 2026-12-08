@@ -12,7 +12,6 @@ esac
 
 script_dir=$(dirname "${BASH_SOURCE[0]}")
 REPO_ROOT=$(cd -P "$script_dir" && pwd -P)
-repo_root_logical=$(cd "$script_dir" && pwd -L)
 instructions="$REPO_ROOT/global/AGENTS.md"
 
 created=0
@@ -66,28 +65,8 @@ link() {
   created=$((created + 1))
 }
 
-is_inside_repo() {
-  case "$1" in
-    "$REPO_ROOT" | "$REPO_ROOT"/* | "$repo_root_logical" | "$repo_root_logical"/*) return 0 ;;
-  esac
-  return 1
-}
-
 links_into_repo() {
-  local path=$1 hops=0 target
-  while [ -L "$path" ] && [ "$hops" -lt 40 ]; do
-    target=$(readlink "$path")
-    case "$target" in
-      /*) ;;
-      *) target="$(dirname "$path")/$target" ;;
-    esac
-    if is_inside_repo "$target"; then
-      return 0
-    fi
-    path=$target
-    hops=$((hops + 1))
-  done
-  return 1
+  python3 -c 'import os,sys; repo=os.path.realpath(sys.argv[1]); p=os.path.realpath(sys.argv[2]); sys.exit(0 if p==repo or p.startswith(repo+os.sep) else 1)' "$REPO_ROOT" "$1"
 }
 
 skill_names=()
@@ -103,7 +82,9 @@ for profile in "$HOME"/.claude "$HOME"/.claude_*; do
     skill_targets+=("$profile/skills")
   fi
 done
-if [ -d "$HOME/.gemini" ]; then
+sync_gemini=false
+if [ -d "$HOME/.gemini" ] || [ -d "$HOME/.t3/userdata/providers/antigravity" ]; then
+  sync_gemini=true
   skill_targets+=("$HOME/.gemini/config/skills")
 fi
 if [ -d "$HOME/.codex" ]; then
@@ -125,7 +106,8 @@ done
 for profile in ${claude_profiles[@]+"${claude_profiles[@]}"}; do
   link "$instructions" "$profile/CLAUDE.md"
 done
-if [ -d "$HOME/.gemini" ]; then
+if $sync_gemini; then
+  ensure_dir "$HOME/.gemini"
   link "$instructions" "$HOME/.gemini/AGENTS.md"
 fi
 if [ -d "$HOME/.codex" ]; then
@@ -145,10 +127,11 @@ for stale in ${stale_links[@]+"${stale_links[@]}"}; do
   removed=$((removed + 1))
 done
 
-if [ -d "$HOME/.gemini" ]; then
-  for provider_config in "$HOME"/.t3/userdata/providers/antigravity/*/config; do
-    if [ -d "$provider_config" ]; then
-      link "$HOME/.gemini/config/skills" "$provider_config/skills"
+if $sync_gemini; then
+  for provider_dir in "$HOME"/.t3/userdata/providers/antigravity/*; do
+    if [ -d "$provider_dir/config" ]; then
+      link "$HOME/.gemini/config/skills" "$provider_dir/config/skills"
+      link "$HOME/.gemini/AGENTS.md" "$provider_dir/AGENTS.md"
     fi
   done
 fi
