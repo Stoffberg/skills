@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>How a change lands</title>
 <style>
-  /* Tokens and marks from shared/skills/viz/assets/flow.html. */
+  /* Tokens and marks from skills/viz/assets/flow.html. */
   :root {
     --paper: var(--background, #0a0a0a);
     --ink: var(--foreground, #fafafa);
@@ -56,7 +56,7 @@
 <main class="viz">
   <section class="block">
     <header><h2>How a change lands</h2><p class="takeaway">nobody watching</p></header>
-    <svg class="flow" viewBox="0 0 708 246" role="img" aria-label="You say full send and leave. Claude scopes, builds, proves, reviews, files, babysits and merges. Through T3 Code, GPT Sol reviews the change and a watcher wakes Claude when the pull request changes. You come back to a report.">
+    <svg class="flow" viewBox="0 0 708 246" role="img" aria-label="You say develop and leave. The Lead scopes, builds, proves, reviews, files, babysits and merges. Through T3 Code, the Verifier reviews the change and a watcher wakes the Lead when the pull request changes. You come back to a report.">
       <defs>
         <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
           <line x1="0.5" y1="0" x2="0.5" y2="7" stroke="var(--dim)"/>
@@ -77,14 +77,14 @@
       <path class="wire" d="M562 144 V190"/>
 
       <!-- You: one sentence in, one report out. -->
-      <text x="0" y="14"><tspan class="term">you</tspan> · say "full send", then leave</text>
+      <text x="0" y="14"><tspan class="term">you</tspan> · say "develop", then leave</text>
       <rect class="node" x="0.5" y="26.5" width="84" height="30"/>
-      <text class="term" x="42" y="46" text-anchor="middle">full send</text>
+      <text class="term" x="42" y="46" text-anchor="middle">develop</text>
       <rect class="node" x="624.5" y="26.5" width="84" height="30"/>
       <text class="term" x="666" y="46" text-anchor="middle">report</text>
 
-      <!-- Claude: the seven steps, in order. Hatched waits, solid white is the result. -->
-      <text x="104" y="98"><tspan class="term">Claude</tspan> · does the work</text>
+      <!-- Lead: the seven steps, in order. Hatched waits, solid white is the result. -->
+      <text x="104" y="98"><tspan class="term">Lead</tspan> · does the work</text>
       <rect class="node" x="0.5" y="112.5" width="84" height="32"/>
       <text class="term" x="42" y="133" text-anchor="middle">scope</text>
       <rect class="node" x="104.5" y="112.5" width="84" height="32"/>
@@ -101,11 +101,11 @@
       <rect class="node done" x="624.5" y="112.5" width="84" height="32"/>
       <text class="on-done" x="666" y="133" text-anchor="middle">merge</text>
 
-      <!-- T3 Code: the two hand-offs Claude cannot do alone. -->
+      <!-- T3 Code: the two hand-offs the Lead cannot do alone. -->
       <text x="0" y="211"><tspan class="term">T3 Code</tspan> · runs the hand-offs</text>
       <rect class="node" x="312.5" y="190.5" width="84" height="32"/>
-      <text class="term" x="354" y="211" text-anchor="middle">GPT Sol</text>
-      <text x="312" y="242">reviews, up to 3 rounds</text>
+      <text class="term" x="354" y="211" text-anchor="middle">Verifier</text>
+      <text x="312" y="242">one review, one fix pass</text>
       <rect class="node" x="520.5" y="190.5" width="84" height="32"/>
       <text class="term" x="562" y="211" text-anchor="middle">PR watch</text>
       <text x="520" y="242">wakes it on a change</text>
