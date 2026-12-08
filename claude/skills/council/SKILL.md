@@ -6,11 +6,9 @@ description: Trigger this if the user says 'council'.
 # Council
 
 Bring in three delegates at high reasoning effort to help with the user's
-request, usually a review. By default the council is one GPT 6.2 Sol, one
-Claude Opus 5.5 and one Claude Fable 5.2. On the personal profile
-(`CLAUDE_CONFIG_DIR` ends in `.claude_personal`), the third is Claude Mythos
-5.2 instead of Fable. Never Gemini. If the user names the members, use those
-instead.
+request, usually a review. By default the council is the Verifier, the
+Builder and the Advisor models from the Roles table in the global
+instructions. If the user names the members, use those instead.
 
 Before a review, fix known issues, address open PR comments and run the
 checks, so the council sees the current implementation. Skip that for code
@@ -36,9 +34,9 @@ Rounds: 2
 
 | Delegate | Round 1 | Round 2 |
 | --- | --- | --- |
-| GPT Sol | 8/10 | 10/10 |
-| Claude Opus | 7/10 | 9/10 |
-| Claude Fable | 7/10 | 9/10 |
+| Verifier | 8/10 | 10/10 |
+| Builder | 7/10 | 9/10 |
+| Advisor | 7/10 | 9/10 |
 ```
 
 Write `no score` when a delegate gives none. Never put the council, its

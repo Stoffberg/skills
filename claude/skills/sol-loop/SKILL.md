@@ -1,11 +1,11 @@
 ---
 name: sol-loop
-description: Review a code change with GPT Sol in a loop until both agents agree. Use before calling any code change done or filing/updating a PR, and when the user says "sol loop".
+description: Review a code change with the Verifier in a loop until both agents agree. Use before calling any code change done or filing/updating a PR, and when the user says "sol loop".
 ---
 
 # sol-loop
 
-Have OpenAI's GPT Sol review your change in a loop before a PR is filed or
+Have the Verifier review your change in a loop before a PR is filed or
 updated. Make the smallest changes that answer its findings, watch for scope
 creep, and push back when it is wrong.
 
@@ -18,7 +18,7 @@ creep, and push back when it is wrong.
   or when the user asks.
 - Stop early when a round returns only nits. Declined nits and comment, doc
   or format-only fixes need no new round.
-- One reviewer. Sol starts no subagents.
+- One reviewer. The Verifier starts no subagents.
 - Keep a ledger: id, severity, outcome.
 
 ## 1. Scope
@@ -32,11 +32,11 @@ change's paths; if they don't separate cleanly, stop and ask. State the
 intent and what is out of scope in a sentence or two. Run the covering checks
 first, and do not send code this change breaks.
 
-## 2. Start Sol
+## 2. Start the Verifier
 
-Use the latest Sol on the `codex` provider, at high reasoning effort, unless
-the user named a version. Start a fresh review delegate every round. If
-nothing can run Sol, report the blocker; do not substitute a model.
+Use the Verifier from the Roles table in the global instructions, unless the
+user named a model. Start a fresh review delegate every round. If nothing can
+run the Verifier, report the blocker; do not substitute another role's model.
 
 Do not edit the scoped files while a review runs. A timeout, an error or no
 reply is not approval: cancel it and restart with the ledger.
@@ -75,8 +75,8 @@ first. Do not agree just to end the loop.
 Start one only while budget remains and a blocker or should is open, or
 behaviour code changed since the last approval. Send the round 1 brief, the
 ledger (`fixed:` / `disagree:` / `declined:` with evidence) and the change
-since last round. Tell Sol: open ids and changed code only, and mark each old
-id `resolved` or `still open: <reason>`.
+since last round. Tell the Verifier: open ids and changed code only, and mark
+each old id `resolved` or `still open: <reason>`.
 
 ## 5. Stop
 
@@ -85,8 +85,8 @@ and no concern of your own. Stuck: an item is still disputed after two
 replies, or the budget ends. Show both sides in two or three lines each and
 let the user decide. Running out of budget is not approval.
 
-Do not push during the loop. Never mention the review, Sol or any model in
-commits, PR descriptions or comments.
+Do not push during the loop. Never mention the review, the Verifier or any
+model in commits, PR descriptions or comments.
 
-Report: rounds, model, what changed because of Sol, fixed and declined
-findings with reasons, and whether you pushed.
+Report: rounds, model, what changed because of the Verifier, fixed and
+declined findings with reasons, and whether you pushed.

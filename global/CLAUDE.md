@@ -8,6 +8,14 @@
 - When I refer to earlier work, or you lack context, credentials or a past decision, search my past threads in this workspace (Claude and Codex) before asking or answering.
 - Show screenshots and images inline in this chat. Draw every chart and diagram with the `viz` skill, whatever other chart guidance says.
 
+## Roles
+- Skills and rules name a role, not a model. This table is the only place a model is named.
+- Lead: the agent I am talking to in the thread. I start new work on Gemini 4 Neon (`antigravity` provider).
+- Builder: Claude Opus 5.5, fast mode, high effort. Writes the code the Lead hands it.
+- Advisor: Claude Mythos 5.2 where the provider offers it, else Claude Fable 5.2. For high-level questions and second opinions; it does not write the change.
+- Verifier: Gemini 4 Carbon, high (`antigravity` provider). Interim choice. Reviews a change; it is never the model that built it.
+- Resolve a role to a provider and model with `orchestrator_capabilities` at the time of use. If a role's model is unavailable, say so and stop; never swap in another role's model.
+
 ## Messaging and Ownership
 - Commit, push, open and update PRs freely. Messages and ticket or PR comments need my approval of the exact text and destination.
 - On the Mac, read my email from the local Apple Mail cache (`~/Library/Mail`), read-only. Sending still needs my approval.
@@ -23,7 +31,7 @@
 ## Code
 - Prove the real user workflow and observable outcome before calling it working.
 - Test user workflows end to end; add unit or integration tests only when I ask.
-- Claude only: run the `sol-loop` skill on every code change before calling it done or filing/updating a PR. Skip it only for docs, copy, or config-only changes.
+- Lead only: run the `sol-loop` skill on every code change before calling it done or filing/updating a PR; Builders and other delegates never start it. Skip it only for docs, copy, or config-only changes.
 - Prioritise readability over brevity: clear names, explicit control flow and named options; no nested ternaries, dense expressions or premature abstractions.
 - Ask before running a migration or touching production. Dev and staging need no ask.
 - No inline/block comments; use JSDoc only for critical public APIs.
