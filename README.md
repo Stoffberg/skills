@@ -7,8 +7,8 @@
 **Take a ticket to a merged pull request with nobody watching.**
 
 [![Runs in T3 Code](https://img.shields.io/badge/runs%20in-T3%20Code-111)](https://t3.codes)
-[![Builds with Claude Code](https://img.shields.io/badge/builds%20with-Claude%20Code-111?logo=claude&logoColor=white)](#requirements)
-[![Reviews with Antigravity](https://img.shields.io/badge/reviews%20with-Antigravity-111)](#roles)
+[![Builds with Antigravity](https://img.shields.io/badge/builds%20with-Antigravity-111)](#requirements)
+[![Reviews with Claude Code](https://img.shields.io/badge/reviews%20with-Claude%20Code-111?logo=claude&logoColor=white)](#roles)
 [![macOS and Linux](https://img.shields.io/badge/platform-macOS%20%7C%20Linux-111)](#requirements)
 [![License: MIT](https://img.shields.io/badge/license-MIT-111)](./LICENSE)
 
@@ -18,7 +18,7 @@
 
 ---
 
-Say `develop` with a ticket link and walk away. The Lead has the Builder make the smallest change, proves it in the real workflow, has the Verifier review it, opens the PR, babysits the checks and merges. You come back to a report. Skills name these roles; the [Roles](global/AGENTS.md#roles) section maps each to a model.
+Say `develop` with a ticket link and walk away. The Lead makes the smallest change, proves it in the real workflow, has the Verifier review it for correctness and code quality, opens the PR, babysits the checks and merges. You come back to a report. Skills name these roles; the [Roles](global/AGENTS.md#roles) section maps each to a model.
 
 ```text
 > develop https://github.com/org/repo/issues/350
@@ -35,7 +35,7 @@ This is my live setup: the skills, global instructions and scripts I run my agen
 ## Requirements
 
 - **T3 Code.** It is important to run this in [T3 Code](https://t3.codes). The skills start reviewers and wait on pull requests through T3's tools.
-- **Access to every model in the [Roles](global/AGENTS.md#roles) section.** The Builder builds, the Verifier reviews. No role's model is swapped for another role's.
+- **Access to every model in the [Roles](global/AGENTS.md#roles) section.** The Lead builds, the Verifier reviews. No role's model is swapped for another role's.
 - **macOS or Linux**, with `gh`, `jq` and `python3`.
 
 `ws` appears in a few skills and is not included. It is a private wrapper that picks the right account for the folder I am in. Plain `gh` and `git` do the same job with one account.
@@ -46,17 +46,16 @@ Skills name a role, never a model. [`global/AGENTS.md`](global/AGENTS.md#roles) 
 
 | Role | Does |
 | --- | --- |
-| Lead | The agent you talk to. Scopes, proves, runs `verify`, files and merges |
-| Builder | Writes the code the Lead hands it |
+| Lead | The agent you talk to. Scopes, builds, proves, runs `verify`, files and merges |
 | Advisor | Second opinions on direction, design and security. Never writes the change |
-| Verifier | Reviews a change it did not build |
+| Verifier | Reviews a change it did not build for correctness and code quality |
 
 ## Skills
 
 | Say this | Skill | What happens |
 | --- | --- | --- |
 | `develop` and a ticket | [develop](skills/develop/SKILL.md) | The work goes to a merged PR. `develop stop` stops at the merge and walks you through the PR |
-| `verify` | [verify](skills/verify/SKILL.md) | One Verifier review, one fix pass; only proven findings block. Runs on every code change |
+| `verify` | [verify](skills/verify/SKILL.md) | One Verifier review for correctness and code quality, one fix pass; proven bugs block and quality flaws get fixed. Runs on every code change |
 | `advise` | [advise](skills/advise/SKILL.md) | The Advisor checks the direction. Never gates anything |
 | `correct` | [correct](skills/correct/SKILL.md) | Makes a repeated mistake impossible: architecture, then types or lint, then tests, then a rule |
 | `proof harness` | [proof-harness](skills/proof-harness/SKILL.md) | Writes or refreshes a repo's guide to launching, driving and proving the app |
@@ -108,7 +107,7 @@ Wire the Claude Code ones in `~/.claude/settings.json`:
 
 ## How it works
 
-<img src="docs/how-a-change-lands.png" alt="You say develop and leave. The Lead scopes, builds, proves, reviews, files, babysits and merges. Through T3 Code, the Verifier reviews the change and a watcher wakes the Lead when the pull request changes. You come back to a report." width="100%">
+<img src="docs/how-a-change-lands.png" alt="You say develop and leave. The Lead scopes, builds, proves, reviews, files, babysits and merges. Through T3 Code, the Advisor is optional on forks or risk, the Verifier reviews bugs and code quality, and a watcher wakes the Lead when the pull request changes. You come back to a report." width="100%">
 
 The Lead works in a T3 Code thread. T3 starts the Verifier and wakes the thread when the PR changes, so nothing polls. [`global/AGENTS.md`](global/AGENTS.md) is the one file every agent reads on every thread, and its [Roles](global/AGENTS.md#roles) section names the model behind each role.
 

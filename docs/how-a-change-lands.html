@@ -50,13 +50,14 @@
   .flow .on-done { fill: var(--paper); }
   .flow .backing { fill: var(--paper); }
   .flow .wire { fill: none; stroke: var(--dim); }
+  .flow .optional { stroke-dasharray: 3 3; }
 </style>
 </head>
 <body>
 <main class="viz">
   <section class="block">
     <header><h2>How a change lands</h2><p class="takeaway">nobody watching</p></header>
-    <svg class="flow" viewBox="0 0 708 246" role="img" aria-label="You say develop and leave. The Lead scopes, builds, proves, reviews, files, babysits and merges. Through T3 Code, the Verifier reviews the change and a watcher wakes the Lead when the pull request changes. You come back to a report.">
+    <svg class="flow" viewBox="0 0 708 256" role="img" aria-label="You say develop and leave. The Lead scopes, builds, proves, reviews, files, babysits and merges. Through T3 Code, the Advisor is optional on forks or risk, the Verifier reviews bugs and code quality, and a watcher wakes the Lead when the pull request changes. You come back to a report.">
       <defs>
         <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
           <line x1="0.5" y1="0" x2="0.5" y2="7" stroke="var(--dim)"/>
@@ -72,9 +73,10 @@
       <path class="wire" d="M500 128 H520"/>
       <path class="wire" d="M604 128 H624"/>
       <path class="wire" d="M666 112 V56"/>
-      <path class="wire" d="M340 144 V190"/>
-      <path class="wire" d="M368 144 V190"/>
-      <path class="wire" d="M562 144 V190"/>
+      <path class="wire optional" d="M42 144 V200"/>
+      <path class="wire" d="M340 144 V200"/>
+      <path class="wire" d="M368 144 V200"/>
+      <path class="wire" d="M562 144 V200"/>
 
       <!-- You: one sentence in, one report out. -->
       <text x="0" y="14"><tspan class="term">you</tspan> · say "develop", then leave</text>
@@ -84,7 +86,7 @@
       <text class="term" x="666" y="46" text-anchor="middle">report</text>
 
       <!-- Lead: the seven steps, in order. Hatched waits, solid white is the result. -->
-      <text x="104" y="98"><tspan class="term">Lead</tspan> · does the work</text>
+      <text x="104" y="98"><tspan class="term">Lead</tspan> · scopes, builds, proves, ships</text>
       <rect class="node" x="0.5" y="112.5" width="84" height="32"/>
       <text class="term" x="42" y="133" text-anchor="middle">scope</text>
       <rect class="node" x="104.5" y="112.5" width="84" height="32"/>
@@ -101,14 +103,17 @@
       <rect class="node done" x="624.5" y="112.5" width="84" height="32"/>
       <text class="on-done" x="666" y="133" text-anchor="middle">merge</text>
 
-      <!-- T3 Code: the two hand-offs the Lead cannot do alone. -->
-      <text x="0" y="211"><tspan class="term">T3 Code</tspan> · runs the hand-offs</text>
-      <rect class="node" x="312.5" y="190.5" width="84" height="32"/>
-      <text class="term" x="354" y="211" text-anchor="middle">Verifier</text>
-      <text x="312" y="242">one review, one fix pass</text>
-      <rect class="node" x="520.5" y="190.5" width="84" height="32"/>
-      <text class="term" x="562" y="211" text-anchor="middle">PR watch</text>
-      <text x="520" y="242">wakes it on a change</text>
+      <!-- T3 Code: the hand-offs the Lead cannot do alone. -->
+      <text x="104" y="186"><tspan class="term">T3 Code</tspan> · runs the hand-offs</text>
+      <rect class="node optional" x="0.5" y="200.5" width="84" height="32"/>
+      <text class="term" x="42" y="221" text-anchor="middle">Advisor</text>
+      <text x="0" y="252">forks or risk</text>
+      <rect class="node" x="312.5" y="200.5" width="84" height="32"/>
+      <text class="term" x="354" y="221" text-anchor="middle">Verifier</text>
+      <text x="312" y="252">bugs, quality, fix-check</text>
+      <rect class="node" x="520.5" y="200.5" width="84" height="32"/>
+      <text class="term" x="562" y="221" text-anchor="middle">PR watch</text>
+      <text x="520" y="252">wakes it on a change</text>
     </svg>
   </section>
 </main>

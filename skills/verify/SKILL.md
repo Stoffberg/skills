@@ -1,13 +1,14 @@
 ---
 name: verify
-description: Review a code change with the Verifier - one review, one fix pass, and only proven findings block. Runs automatically inside develop and before calling any code change done or filing/updating a PR; also when the user says "verify".
+description: Review a code change with the Verifier for correctness and code quality - one review, one fix pass; proven bugs block and structural code-quality flaws get fixed. Runs automatically inside develop and before calling any code change done or filing/updating a PR; also when the user says "verify".
 ---
 
 # Verify
 
-Have the Verifier review your change once before a PR is filed or updated.
-The goal is less code: fix what is proven wrong, cut what the intent does not
-need, and list the rest for the user. Correct is not the same as needed.
+Have the Verifier review your change once for correctness and code quality
+before a PR is filed or updated. One review, one fix pass: fix proven bugs and
+structural code-quality flaws, cut what the intent does not need, and list the
+rest for the user. Correct is not the same as needed.
 
 ## Budget
 
@@ -25,15 +26,19 @@ need, and list the rest for the user. Correct is not the same as needed.
 - `blocker`: the intended behaviour is proven wrong. It needs evidence the
   Lead can run: a failing test, a command with its output, or a named check
   that is violated. "This could happen" cannot block.
+- `quality`: a structural code-quality flaw in the diff: tangled control flow,
+  unclear naming, leaky or premature abstraction, or a mismatch with the
+  codebase's patterns. Needs a concrete fix or rewrite (no failing test
+  required). Not formatting or style nits the linter catches.
 - `remove`: code, tests, guards, options or abstractions the intent does not
   need. Apply these; they shrink the change.
 - `later`: everything else. Rare cases, speculative performance, extra
   compatibility, defensive guards, hardening, anything outside the intent.
   Never fixed in this change; listed in the report.
 
-Not reported at all: issues that existed before the change, style, anything
-the linter, type checker or tests already catch, and cases that depend on
-inputs or state the intent does not mention.
+Not reported at all: issues that existed before the change, formatting or style
+nits, anything the linter, type checker or tests already catch, and cases that
+depend on inputs or state the intent does not mention.
 
 ## 1. Scope
 
@@ -72,27 +77,32 @@ Repo: <abs path> Base: <sha> Intent: <intent> Out of scope: <scope> Checks: <res
 Evidence: <what was run> -> <what was observed>
 See: git diff <base> [-- <paths>]; git status --short (read untracked).
 First: does the evidence prove the intent? Then read the diff and
-surrounding code for bugs, broken callers, mismatch with intent.
+surrounding code for bugs, broken callers, mismatch with intent, and
+structural code quality (readability, control flow, naming, codebase fit).
 blocker = intent proven wrong. Attach a failing test, a command and its
 output, or the named check violated, that I can run. No evidence, no blocker.
+quality = structural code-quality flaw (control flow, naming, abstraction, codebase fit). Attach a concrete fix; no failing test needed.
 remove = code, tests, guards, options, abstractions the intent does not need.
 later = rest: rare cases, perf, compat, guards, hardening, outside intent.
-Do not report: pre-existing issues, style, what lint/types/tests catch,
-inputs or state the intent does not mention.
+Do not report: pre-existing issues, formatting or style nits, what
+lint/types/tests catch, inputs or state the intent does not mention.
 Reply:
 VERDICT: APPROVE or CHANGES
-S1 [blocker|remove|later] <file>:<line> <claim>. Evidence: <how to run>. Fix: <suggestion> (stable ids)
+S1 [blocker|quality|remove|later] <file>:<line> <claim>. Evidence: <how to run or concrete fix>. Fix: <suggestion> (stable ids)
 ```
 
 ## 3. Answer findings once
 
-Check each finding and its severity yourself. Without runnable evidence it is
-`later`, whatever label it came with.
+Check each finding and its severity yourself. A `blocker` without runnable
+evidence is `later`.
 
 - `blocker`: reproduce it first; if it does not reproduce, decline it with
   what you ran. Otherwise make the smallest fix. Prefer deleting or narrowing
   over a new lock, cache, helper or option. Add no tests unless the user
   asked.
+- `quality`: apply the cleanup when it clearly improves readability or
+  codebase fit inside the growth cap; decline with a reason if it is a style
+  preference or out of scope.
 - `remove`: apply it.
 - `later`: do not fix it. Put it on the report's list.
 
