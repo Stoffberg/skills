@@ -39,11 +39,13 @@ Load this skill last. Finish the investigation, collect the evidence needed for 
 
 This covers Teams, Slack, WhatsApp, email, and ticket or PR comments the user will post.
 
+- **Chat default (Slack, Teams, WhatsApp): 1 to 3 short, airy lines (~30 to 70 words max unless asked for detail).** Put a blank line between thoughts. Use contractions, relaxed openings (`Hey Sam,`, `Morning Alex,`) and casual closers when they fit (`Shout if you want to run through it`, `What's your take?`). Sound like a person typing, not a status report.
+- **Let links carry the detail.** If a spike, report, doc, PR or ticket holds the full story, link it inline and give only the short takeaway. Never repeat counts, timelines, IDs, SHAs, IAM paths or architecture lists that already live in the link.
+- **Banned in chat messages:** bold text, headings, numbered sections and backticks (unless the reader has to copy-paste a command).
 - **Only what they need.** Work out what this reader needs from their side: what changed for them and what, if anything, they have to do. Leave out details they won't care about, even true ones that took work to find. Name a cause in a few words, never the whole story.
-- **Pick the register for the moment:**
-  - *Quick ping* (Slack, Teams, WhatsApp): a line or two, like the user typing. A greeting or a light touch of warmth is fine when it fits the relationship.
-  - *Async context* (email, handoffs, PR or ticket comments): a short paragraph or two the reader can act on without a call. A list only for real items such as steps or names.
-  - *Pushback or trade-off* (peers): say what you think and why, name the cost of each option, and end with the question or the ask.
+- **Longer registers only when the channel needs it:**
+  - *Email, handoffs, PR or ticket comments:* one or two short paragraphs the reader can act on without a call. A list only for real items such as steps or names.
+  - *Pushback or trade-off (peers):* state your take and the main reason in 2 to 4 sentences, link the full doc, and end with the question. Don't pre-answer every possible objection.
 - **Between two rules, never in a code block.** Return the draft as rendered Markdown in chat so it copies formatted, with a `---` line above it and a `---` line below it. Nothing else goes between the two lines.
 - **Links, always and inline.** Find every link the reader might open (PR, ticket, doc, dashboard, page) before drafting, and embed each on the words it belongs to. Never paste bare URLs, and never make the user ask for a link.
 - **For the reader, not the engineer.** Assume a non-technical reader unless told otherwise. No backticks, code names, file paths, PR or ticket numbers, or jargon. Say what is broken or what they need to do, not how it works.
@@ -53,14 +55,19 @@ This covers Teams, Slack, WhatsApp, email, and ticket or PR comments the user wi
 Bad:
 
 ```
-Hi Sam, hope you're well! Just a quick update: I fixed the issue in `sync-worker` (PR #351) where the `retry.enabled` flag caused retries. No engineering work is needed on your side. The PR is here: https://github.com/org/repo/pull/351
+Hey Sam, here is the **full update** on the order sync fix (`sync-worker`, PR #351):
+1. **Root cause:** `retry.enabled` caused duplicate retries on `ord_01J9X...` across 142 orders in `prod-eu-west-1`.
+2. **Governance & safety:** Permissions and IAM roles stay unchanged and the rollback path is clean.
+3. **Next steps:** No engineering work is needed on your side. Full details: https://example.com/report
 ```
 
 Good:
 
 ---
 
-Hey Sam, the order sync is fixed and live in dev. You can try it on the [orders page](https://example.com/orders).
+Hey Sam, order sync is fixed and live in dev. Put the details in the [short report](https://example.com/report), nothing needed from your side.
+
+You can give it a spin on the [orders page](https://example.com/orders) when you get a chance.
 
 ---
 
