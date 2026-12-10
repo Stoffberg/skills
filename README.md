@@ -60,7 +60,7 @@ Skills name a role, never a model. [`global/AGENTS.md`](global/AGENTS.md#roles) 
 | `correct` | [correct](skills/correct/SKILL.md) | Makes a repeated mistake impossible: architecture, then types or lint, then tests, then a rule |
 | `proof harness` | [proof-harness](skills/proof-harness/SKILL.md) | Writes or refreshes a repo's guide to launching, driving and proving the app |
 | `trim` | [trim](skills/trim/SKILL.md) | Cuts a diff to what the behaviour needs, behaviour unchanged |
-| `explain` | [explain](skills/explain/SKILL.md) | How or why something works, from the smallest answer out |
+| `explain` | [explain](skills/explain/SKILL.md) | Calibrates to your gaps and goal, then teaches with real annotated screenshots |
 | `viz` | [viz](skills/viz/SKILL.md) | A chart, PR map, diagram or spike page in black, gray and white |
 | `draft a message to` | [writing](skills/writing/SKILL.md) | Plain text in the right register, waiting for your approval |
 | `catchup` | [catchup](skills/catchup/SKILL.md) | A ranked, read-only briefing of what needs you |
