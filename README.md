@@ -113,7 +113,7 @@ The Lead works in a T3 Code thread. T3 starts the Verifier and wakes the thread 
 
 ## Install
 
-Each skill is a folder under `skills/` with a `SKILL.md`. [`sync.sh`](sync.sh) links them, and `global/AGENTS.md`, into every agent on the machine:
+Each skill is a folder under `skills/` with a `SKILL.md`. [`sync.sh`](sync.sh) copies them, and `global/AGENTS.md`, into every agent on the machine:
 
 ```sh
 git clone https://github.com/Stoffberg/skills ~/skills
@@ -121,7 +121,7 @@ git clone https://github.com/Stoffberg/skills ~/skills
 ~/skills/sync.sh
 ```
 
-It links `global/AGENTS.md` to `CLAUDE.md` in every `~/.claude` and `~/.claude_*` profile, and to `AGENTS.md` in `~/.gemini` and `~/.codex` when they exist. Each skill goes into those profiles' `skills/` folders and `~/.gemini/config/skills`, which T3's Antigravity providers share. It removes links into this repo for skills that no longer exist and never touches anything else. Run it again after every pull; a second run changes nothing.
+It copies `global/AGENTS.md` to `CLAUDE.md` in every `~/.claude` and `~/.claude_*` profile, and to `AGENTS.md` in `~/.gemini`, `~/.codex`, and each T3 Antigravity provider directory when they exist. Each skill is copied into those profiles' `skills/` folders, `~/.gemini/config/skills`, and each T3 Antigravity provider's `config/skills/`. It tracks managed copies under `~/.local/state/skills-sync/managed`, removes managed skills that no longer exist in this repo, and leaves unrelated skills and local files alone. Run it again after every pull; a second run changes nothing.
 
 ## License
 
