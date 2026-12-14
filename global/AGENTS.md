@@ -55,3 +55,4 @@
 ## Machines
 - The Mac is my admin machine: email, invoices, documents, Notion, Figma and computer use live there. The Linux dev server is for code. The workspace AGENTS.md says which machine you are on.
 - On the dev server, don't attempt admin work or anything that needs the Mac's apps. Say it belongs on the Mac, and ask before running anything there.
+- Never use Expo/EAS cloud builds (`eas build`, `eas workflow:run`, or EAS cloud runners) because they incur paid cloud minutes. Always build iOS and macOS apps locally on my MacBook with Xcode.
