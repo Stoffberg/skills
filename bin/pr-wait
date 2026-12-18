@@ -1,220 +1,1061 @@
-#!/bin/bash
-set -u -o pipefail
+#!/usr/bin/env python3
+from __future__ import annotations
 
-usage="usage: pr-wait <pull-request-url> [--on EVENTS] [--match REGEX] [--minutes N] [--interval SECONDS]
+from dataclasses import dataclass, field
+import json
+import re
+import subprocess
+import sys
+import time
+from typing import Any, Callable
+
+
+USAGE = """usage: pr-wait <pull-request-url> [--on EVENTS] [--match REGEX] [--minutes N] [--interval SECONDS] [--expect-head SHA]
 
 Waits until the pull request changes in a way you asked about, then prints what changed.
 
-  --on EVENTS    comma-separated events that end the wait (default: any)
-                   any           anything on the pull request changed
-                   checks-done   a check changed and no check is still running
-                   check-failed  a check failed
-                   review        a review was added or the review decision changed
-                   comment       the comment count changed (GitHub only)
-                   commit        the head commit changed
-                   conflict      merge conflicts or behind-base changed
-  --match REGEX  also end the wait when a new line of the report matches, for
-                 example 'review copilot'. Lines look like 'check NAME: SUCCESS',
-                 'review LOGIN: APPROVED' and 'comment count: 3'.
+  --on EVENTS        comma-separated events that end the wait (default: any)
+                       any           anything on the pull request changed
+                       checks-done   checks finished with none still running
+                       check-failed  a check failed
+                       review        a review vote or decision changed
+                       comment       a conversation or inline comment was added/removed
+                       commit        the head commit changed
+                       conflict      merge conflicts or behind-base changed
+  --match REGEX      also end the wait when a new line of the report matches, for
+                     example 'review copilot'. Lines look like 'check NAME: SUCCESS',
+                     'policy NAME: approved', 'review LOGIN: APPROVED' and 'comment count: 3'.
+  --minutes N        maximum minutes to wait (default: 110)
+  --interval SECONDS seconds between polls (default: 60)
+  --expect-head SHA  tie initial check matching to this commit SHA (prefix or full)
 
-A change of state (merged, closed, draft) always ends the wait."
-url=""
-minutes=110
-interval=60
-on=""
-match=""
-while [ $# -gt 0 ]; do
-  case "$1" in
-    --on) on="$2"; shift 2 ;;
-    --match) match="$2"; shift 2 ;;
-    --minutes) minutes="$2"; shift 2 ;;
-    --interval) interval="$2"; shift 2 ;;
-    -h|--help) echo "$usage"; exit 0 ;;
-    *) url="$1"; shift ;;
-  esac
-done
+A change of state (merged, closed, completed, abandoned, draft) always ends the wait."""
 
-github_pattern='^https://github\.com/([^/]+)/([^/]+)/pull/([0-9]+)'
-azure_pattern='^https://dev\.azure\.com/([^/]+)/([^/]+)/_git/([^/]+)/pullrequest/([0-9]+)'
+VALID_EVENTS = frozenset({"any", "checks-done", "check-failed", "review", "comment", "commit", "conflict"})
+TERMINAL_PR_STATES = frozenset({"merged", "closed", "completed", "abandoned"})
 
-github_snapshot() {
-  local repository="$1" number="$2"
-  ws gh pr view "$number" --repo "$repository" \
-    --json state,isDraft,headRefOid,mergeable,mergeStateStatus,reviewDecision,statusCheckRollup,reviews,comments |
-    jq -r '
-      def filled: if . == null or . == "" then empty else . end;
-      "state: \(.state)\(if .isDraft then " (draft)" else "" end)",
-      "head: \(.headRefOid[0:7])",
-      (if .mergeable == "CONFLICTING" then "conflicts: yes" else empty end),
-      (if .mergeStateStatus == "BEHIND" then "behind base: yes" else empty end),
-      "review decision: \((.reviewDecision | filled) // "none")",
-      (.statusCheckRollup // []
-        | map("check \(if (.workflowName // "") != "" then .workflowName + " / " else "" end)\(.name // .context): \((.conclusion | filled) // (.state | filled) // (.status | filled) // "PENDING")")
-        | sort | .[]),
-      (.reviews // [] | map("review \(.author.login): \(.state)") | .[]),
-      "comment count: \(.comments | length)"'
-}
+GITHUB_URL_RE = re.compile(r"^https://github\.com/([^/]+)/([^/]+)/pull/([0-9]+)(?:/|\?|#|$)")
+AZURE_URL_RE = re.compile(r"^https://dev\.azure\.com/([^/]+)/([^/]+)/_git/([^/]+)/pullrequest/([0-9]+)(?:/|\?|#|$)")
 
-azure_snapshot() {
-  local organization="$1" number="$2"
-  ws az repos pr show --id "$number" --org "$organization" --output json |
-    jq -r '
-      "state: \(.status)\(if .isDraft then " (draft)" else "" end)",
-      "head: \(.lastMergeSourceCommit.commitId[0:7])",
-      (if .mergeStatus == "conflicts" then "conflicts: yes" else empty end),
-      (.reviewers // [] | map("review \(.displayName): vote \(.vote)") | sort | .[])' || return 1
-  ws az repos pr policy list --id "$number" --org "$organization" --output json |
-    jq -r 'map("check \(.configuration.id) \(.configuration.type.displayName)\(if .configuration.settings.displayName then " " + .configuration.settings.displayName else "" end): \(.status)") | sort | .[]'
-}
+AZDO_BUILD_POLICY_TYPE = "0609b952-1397-4640-95ec-e00a01b2c241"
+AZDO_STATUS_POLICY_TYPE = "cbdc66da-9728-4af8-aada-9a5a32e4a226"
+AZDO_CHECK_POLICY_TYPES = frozenset({AZDO_BUILD_POLICY_TYPE, AZDO_STATUS_POLICY_TYPE})
 
-snapshot() {
-  if [[ "$url" =~ $github_pattern ]]; then
-    github_snapshot "${BASH_REMATCH[1]}/${BASH_REMATCH[2]}" "${BASH_REMATCH[3]}"
-  elif [[ "$url" =~ $azure_pattern ]]; then
-    azure_snapshot "https://dev.azure.com/${BASH_REMATCH[1]}" "${BASH_REMATCH[4]}"
-  else
-    echo "not a GitHub or Azure DevOps pull request URL: $url" >&2
-    return 64
-  fi
-}
+GH_SUCCESS_STATUSES = frozenset({"SUCCESS", "SKIPPED", "NEUTRAL"})
+GH_FAILURE_STATUSES = frozenset({"FAILURE", "TIMED_OUT", "CANCELLED", "ACTION_REQUIRED", "STARTUP_FAILURE", "ERROR", "STALE"})
+GH_RUNNING_STATUSES = frozenset({"QUEUED", "IN_PROGRESS", "PENDING", "WAITING", "REQUESTED", "EXPECTED"})
 
-if [ -z "$url" ]; then
-  echo "$usage" >&2
-  exit 64
-fi
+AZDO_SUCCESS_STATUSES = frozenset({"approved"})
+AZDO_FAILURE_STATUSES = frozenset({"rejected", "broken"})
+AZDO_RUNNING_STATUSES = frozenset({"queued", "running"})
 
-if [ -z "$on" ] && [ -z "$match" ]; then
-  on="any"
-fi
-for event in ${on//,/ }; do
-  case "$event" in
-    any|checks-done|check-failed|review|comment|commit|conflict) ;;
-    *) echo "unknown event for --on: $event" >&2; echo "$usage" >&2; exit 64 ;;
-  esac
-done
-if [ -n "$match" ]; then
-  grep -qE -- "$match" <<<""
-  if [ $? -gt 1 ]; then
-    echo "--match is not a valid regular expression: $match" >&2
-    exit 64
-  fi
-fi
+PER_CALL_TIMEOUT_SECONDS = 45.0
+CONFIRM_SECONDS = 10.0
+MAX_CONSECUTIVE_FAILURES = 5
 
-running_status='(QUEUED|IN_PROGRESS|PENDING|WAITING|REQUESTED|EXPECTED|queued|running)'
-failed_status='(FAILURE|TIMED_OUT|CANCELLED|ACTION_REQUIRED|STARTUP_FAILURE|ERROR|rejected|broken)'
 
-changes_since_baseline() {
-  local current="$1"
-  diff <(echo "$baseline") <(echo "$current") | grep '^[<>]' | sed 's/^</was:/; s/^>/now:/'
-}
+class ReadError(RuntimeError):
+    pass
 
-event_happened() {
-  local event="$1" changes="$2" current="$3"
-  case "$event" in
-    any)
-      return 0 ;;
-    checks-done)
-      if ! grep -qE '^(was|now): check ' <<<"$changes"; then
-        return 1
-      fi
-      if grep -qE "^check .*: $running_status\$" <<<"$current"; then
-        return 1
-      fi
-      return 0 ;;
-    check-failed)
-      grep -qE "^now: check .*: $failed_status\$" <<<"$changes" ;;
-    review)
-      grep -qE '^(was|now): review ' <<<"$changes" ;;
-    comment)
-      grep -qE '^now: comment count:' <<<"$changes" ;;
-    commit)
-      grep -qE '^now: head:' <<<"$changes" ;;
-    conflict)
-      grep -qE '^(was|now): (conflicts|behind base):' <<<"$changes" ;;
-  esac
-}
 
-should_report() {
-  local current="$1" changes new_lines event
-  changes=$(changes_since_baseline "$current")
-  if [ -z "$changes" ]; then
-    return 1
-  fi
-  if grep -qE '^(was|now): state:' <<<"$changes"; then
-    return 0
-  fi
-  for event in ${on//,/ }; do
-    if event_happened "$event" "$changes" "$current"; then
-      return 0
-    fi
-  done
-  if [ -n "$match" ]; then
-    new_lines=$(sed -n 's/^now: //p' <<<"$changes")
-    if [ -n "$new_lines" ] && grep -qE -- "$match" <<<"$new_lines"; then
-      return 0
-    fi
-  fi
-  return 1
-}
+@dataclass(frozen=True)
+class CheckRecord:
+    key: str
+    name: str
+    raw_status: str
+    category: str
+    generation: str
+    is_blocking: bool = True
+    is_stale_for_head: bool = False
 
-errors=$(mktemp)
-trap 'rm -f "$errors"' EXIT
+    def display_line(self) -> str:
+        return f"check {self.name}: {self.raw_status}"
 
-if ! baseline=$(snapshot 2>"$errors"); then
-  echo "READ FAILED $url"
-  tail -3 "$errors"
-  exit 2
-fi
 
-if grep -qiE '^state: (merged|closed|completed|abandoned)' <<<"$baseline"; then
-  echo "ALREADY FINISHED $url"
-  echo "$baseline"
-  exit 0
-fi
+@dataclass(frozen=True)
+class PolicyRecord:
+    key: str
+    name: str
+    status: str
 
-deadline=$((SECONDS + minutes * 60))
-failures=0
-read_failed() {
-  failures=$((failures + 1))
-  if [ "$failures" -ge 5 ]; then
-    echo "READ FAILED 5 times in a row $url"
-    tail -3 "$errors"
-    exit 2
-  fi
-}
-latest="$baseline"
-while [ "$SECONDS" -lt "$deadline" ]; do
-  sleep "$interval"
-  if ! current=$(snapshot 2>"$errors"); then
-    read_failed
-    continue
-  fi
-  failures=0
-  if ! should_report "$current"; then
-    latest="$current"
-    continue
-  fi
-  sleep 10
-  if ! confirmed=$(snapshot 2>"$errors"); then
-    read_failed
-    continue
-  fi
-  failures=0
-  if ! should_report "$confirmed"; then
-    latest="$confirmed"
-    continue
-  fi
-  echo "CHANGED $url"
-  changes_since_baseline "$confirmed"
-  exit 0
-done
+    def display_line(self) -> str:
+        return f"policy {self.name}: {self.status}"
 
-if [ "$latest" = "$baseline" ]; then
-  echo "NO CHANGE in $minutes minutes $url"
-  echo "$baseline"
-else
-  echo "NO MATCH in $minutes minutes $url"
-  echo "these changed, but nothing you asked to wait for:"
-  changes_since_baseline "$latest"
-fi
-exit 0
+
+@dataclass(frozen=True)
+class ReviewRecord:
+    key: str
+    label: str
+    state: str
+
+    def display_line(self) -> str:
+        return f"review {self.label}: {self.state}"
+
+
+@dataclass(frozen=True)
+class Snapshot:
+    state: str
+    is_draft: bool
+    head: str | None
+    mergeability: str
+    behind_base: str
+    review_decision: str | None
+    checks: tuple[CheckRecord, ...]
+    policies: tuple[PolicyRecord, ...]
+    reviews: tuple[ReviewRecord, ...]
+    comment_ids: frozenset[str]
+
+    def state_label(self) -> str:
+        return f"{self.state} (draft)" if self.is_draft else self.state
+
+    def head_short(self) -> str:
+        return self.head[:7] if self.head else "unknown"
+
+    def render_lines(self) -> list[str]:
+        lines = [
+            f"state: {self.state_label()}",
+            f"head: {self.head_short()}",
+        ]
+        if self.mergeability == "conflicting":
+            lines.append("conflicts: yes")
+        if self.behind_base == "yes":
+            lines.append("behind base: yes")
+        if self.review_decision is not None:
+            lines.append(f"review decision: {self.review_decision}")
+        for check in sorted(self.checks, key=lambda c: (c.name, c.key)):
+            lines.append(check.display_line())
+        for policy in sorted(self.policies, key=lambda p: (p.name, p.key)):
+            lines.append(policy.display_line())
+        for review in sorted(self.reviews, key=lambda r: (r.label, r.key)):
+            lines.append(review.display_line())
+        lines.append(f"comment count: {len(self.comment_ids)}")
+        return lines
+
+
+@dataclass
+class Config:
+    url: str
+    events: tuple[str, ...]
+    match: re.Pattern[str] | None
+    minutes: int
+    interval: int
+    expect_head: str | None
+
+
+@dataclass
+class WatchTracker:
+    baseline: Snapshot
+    previous: Snapshot
+    seen_active_checks: bool = False
+    baseline_mergeability: str = "unknown"
+    baseline_behind_base: str = "unknown"
+    known_generations_by_key: dict[str, str] = field(default_factory=dict)
+
+
+@dataclass(frozen=True)
+class PollChanges:
+    state_changed: bool
+    failed_checks: tuple[CheckRecord, ...]
+    head_changed: bool
+    review_changed: bool
+    comment_changed: bool
+    conflict_changed: bool
+    checks_done: bool
+    match_hit: bool
+    anything_changed: bool
+    report_lines: list[str]
+
+
+def sanitize_text(value: Any) -> str:
+    text = str(value) if value is not None else ""
+    return re.sub(r"[\r\n]+", " ", text).strip()
+
+
+def parse_positive_int(raw: str, flag: str) -> int:
+    if not re.fullmatch(r"[0-9]+", raw):
+        raise ValueError(f"{flag} must be a positive integer: {raw}")
+    value = int(raw, 10)
+    if value <= 0:
+        raise ValueError(f"{flag} must be greater than zero: {raw}")
+    return value
+
+
+def parse_args(argv: list[str]) -> Config:
+    url = ""
+    on_raw = ""
+    match_raw = ""
+    minutes = 110
+    interval = 60
+    expect_head: str | None = None
+
+    idx = 0
+    while idx < len(argv):
+        arg = argv[idx]
+        if arg in ("-h", "--help"):
+            print(USAGE)
+            sys.exit(0)
+        if arg in ("--on", "--match", "--minutes", "--interval", "--expect-head"):
+            if idx + 1 >= len(argv):
+                raise ValueError(f"missing value for {arg}")
+            val = argv[idx + 1]
+            if arg == "--on":
+                on_raw = val
+            elif arg == "--match":
+                match_raw = val
+            elif arg == "--minutes":
+                minutes = parse_positive_int(val, "--minutes")
+            elif arg == "--interval":
+                interval = parse_positive_int(val, "--interval")
+            elif arg == "--expect-head":
+                cleaned = val.strip().lower()
+                if not re.fullmatch(r"[0-9a-f]{4,40}", cleaned):
+                    raise ValueError(f"--expect-head must be a hex commit SHA prefix: {val}")
+                expect_head = cleaned
+            idx += 2
+            continue
+        if arg.startswith("-"):
+            raise ValueError(f"unknown option: {arg}")
+        if url:
+            raise ValueError(f"unexpected extra argument: {arg}")
+        url = arg
+        idx += 1
+
+    if not url:
+        raise ValueError("missing pull request URL")
+    if not (GITHUB_URL_RE.match(url) or AZURE_URL_RE.match(url)):
+        raise ValueError(f"not a GitHub or Azure DevOps pull request URL: {url}")
+
+    events: list[str] = []
+    if on_raw:
+        for token in on_raw.split(","):
+            if not token:
+                raise ValueError(f"empty event in --on: {on_raw}")
+            if token not in VALID_EVENTS:
+                raise ValueError(f"unknown event for --on: {token}")
+            if token not in events:
+                events.append(token)
+    elif not match_raw:
+        events = ["any"]
+
+    match_re: re.Pattern[str] | None = None
+    if match_raw:
+        try:
+            match_re = re.compile(match_raw)
+        except re.error as exc:
+            raise ValueError(f"--match is not a valid regular expression: {match_raw} ({exc})") from exc
+
+    return Config(
+        url=url,
+        events=tuple(events),
+        match=match_re,
+        minutes=minutes,
+        interval=interval,
+        expect_head=expect_head,
+    )
+
+
+def run_json_command(cmd: list[str], remaining_seconds: float, expected_type: type) -> Any:
+    if remaining_seconds <= 0:
+        raise ReadError("deadline exceeded before command could run")
+    timeout = min(PER_CALL_TIMEOUT_SECONDS, remaining_seconds)
+    try:
+        result = subprocess.run(
+            cmd,
+            capture_output=True,
+            text=True,
+            timeout=timeout,
+            check=False,
+        )
+    except subprocess.TimeoutExpired as exc:
+        raise ReadError(f"command timed out after {timeout:.0f}s: {' '.join(cmd[:4])}") from exc
+    except OSError as exc:
+        raise ReadError(f"failed to run {cmd[0]}: {exc}") from exc
+
+    if result.returncode != 0:
+        err = (result.stderr or result.stdout or "").strip()
+        last_lines = "\n".join(err.splitlines()[-3:]) if err else f"exit code {result.returncode}"
+        raise ReadError(last_lines)
+
+    raw = result.stdout.strip()
+    if not raw:
+        raise ReadError(f"empty output from {' '.join(cmd[:4])}")
+
+    try:
+        parsed = json.loads(raw)
+    except json.JSONDecodeError as exc:
+        raise ReadError(f"invalid JSON from {' '.join(cmd[:4])}: {exc}") from exc
+
+    if not isinstance(parsed, expected_type):
+        raise ReadError(f"unexpected JSON type from {' '.join(cmd[:4])}: expected {expected_type.__name__}")
+    return parsed
+
+
+def classify_github_check(raw_status: str) -> str:
+    upper = raw_status.upper()
+    if upper in GH_SUCCESS_STATUSES:
+        return "success"
+    if upper in GH_FAILURE_STATUSES:
+        return "failure"
+    if upper in GH_RUNNING_STATUSES:
+        return "running"
+    return "unknown"
+
+
+def parse_github_snapshot(pr_data: dict[str, Any], review_comments_raw: list[Any]) -> Snapshot:
+    state = sanitize_text(pr_data.get("state"))
+    if not state:
+        raise ReadError("GitHub PR response missing state")
+    is_draft = bool(pr_data.get("isDraft", False))
+    head_raw = pr_data.get("headRefOid")
+    head = sanitize_text(head_raw).lower() if isinstance(head_raw, str) and head_raw.strip() else None
+
+    mergeable_raw = sanitize_text(pr_data.get("mergeable")).upper()
+    if mergeable_raw == "CONFLICTING":
+        mergeability = "conflicting"
+    elif mergeable_raw == "MERGEABLE":
+        mergeability = "clean"
+    else:
+        mergeability = "unknown"
+
+    merge_state_raw = sanitize_text(pr_data.get("mergeStateStatus")).upper()
+    if merge_state_raw == "BEHIND":
+        behind_base = "yes"
+    elif merge_state_raw in ("", "UNKNOWN"):
+        behind_base = "unknown"
+    else:
+        behind_base = "no"
+
+    review_decision_raw = sanitize_text(pr_data.get("reviewDecision"))
+    review_decision = review_decision_raw if review_decision_raw else "none"
+
+    raw_checks = pr_data.get("statusCheckRollup")
+    if raw_checks is None:
+        raw_checks = []
+    if not isinstance(raw_checks, list):
+        raise ReadError("GitHub statusCheckRollup is not a list")
+
+    grouped_checks: list[tuple[str, str, str, str]] = []
+    for item in raw_checks:
+        if not isinstance(item, dict):
+            continue
+        workflow = sanitize_text(item.get("workflowName"))
+        check_name = sanitize_text(item.get("name") or item.get("context") or "unnamed")
+        full_name = f"{workflow} / {check_name}" if workflow else check_name
+
+        conclusion = sanitize_text(item.get("conclusion"))
+        status = sanitize_text(item.get("status"))
+        state_val = sanitize_text(item.get("state"))
+        effective = conclusion or state_val or status or "PENDING"
+
+        details_url = sanitize_text(item.get("detailsUrl") or item.get("targetUrl"))
+        started_at = sanitize_text(item.get("startedAt"))
+        completed_at = sanitize_text(item.get("completedAt"))
+        generation = f"url={details_url}|start={started_at}|end={completed_at}"
+        grouped_checks.append((full_name, effective, classify_github_check(effective), generation))
+
+    grouped_checks.sort(key=lambda row: (row[0], row[3], row[1]))
+    name_counts: dict[str, int] = {}
+    checks: list[CheckRecord] = []
+    for full_name, effective, category, generation in grouped_checks:
+        ordinal = name_counts.get(full_name, 0)
+        name_counts[full_name] = ordinal + 1
+        checks.append(
+            CheckRecord(
+                key=f"gh:{full_name}#{ordinal}",
+                name=full_name,
+                raw_status=effective,
+                category=category,
+                generation=generation,
+                is_blocking=True,
+                is_stale_for_head=False,
+            )
+        )
+
+    reviews: list[ReviewRecord] = []
+    for idx, rev in enumerate(pr_data.get("reviews") or []):
+        if not isinstance(rev, dict):
+            continue
+        author_obj = rev.get("author") or {}
+        login = sanitize_text(author_obj.get("login") if isinstance(author_obj, dict) else "unknown") or "unknown"
+        rev_state = sanitize_text(rev.get("state")) or "UNKNOWN"
+        rev_id = sanitize_text(rev.get("id") or rev.get("submittedAt") or idx)
+        reviews.append(ReviewRecord(key=f"gh:{rev_id}", label=login, state=rev_state))
+
+    comment_ids: set[str] = set()
+    for idx, comment in enumerate(pr_data.get("comments") or []):
+        if isinstance(comment, dict):
+            cid = sanitize_text(comment.get("id") or comment.get("url") or f"idx-{idx}")
+            comment_ids.add(f"issue:{cid}")
+
+    flat_review_comments: list[dict[str, Any]] = []
+    for entry in review_comments_raw:
+        if isinstance(entry, list):
+            for sub in entry:
+                if isinstance(sub, dict):
+                    flat_review_comments.append(sub)
+        elif isinstance(entry, dict):
+            flat_review_comments.append(entry)
+
+    for idx, comment in enumerate(flat_review_comments):
+        cid = sanitize_text(comment.get("id") or f"idx-{idx}")
+        comment_ids.add(f"review:{cid}")
+
+    return Snapshot(
+        state=state,
+        is_draft=is_draft,
+        head=head,
+        mergeability=mergeability,
+        behind_base=behind_base,
+        review_decision=review_decision,
+        checks=tuple(checks),
+        policies=(),
+        reviews=tuple(reviews),
+        comment_ids=frozenset(comment_ids),
+    )
+
+
+def classify_azure_check(raw_status: str, manual_queue_only: bool, has_build_id: bool) -> str:
+    lower = raw_status.lower()
+    if manual_queue_only and lower == "queued" and not has_build_id:
+        return "manual"
+    if lower in AZDO_SUCCESS_STATUSES:
+        return "success"
+    if lower in AZDO_FAILURE_STATUSES:
+        return "failure"
+    if lower in AZDO_RUNNING_STATUSES:
+        return "running"
+    return "unknown"
+
+
+def parse_azure_snapshot(
+    pr_data: dict[str, Any],
+    policies_data: list[Any],
+    iterations_data: dict[str, Any],
+    threads_data: dict[str, Any],
+) -> Snapshot:
+    state = sanitize_text(pr_data.get("status"))
+    if not state:
+        raise ReadError("Azure DevOps PR response missing status")
+    is_draft = bool(pr_data.get("isDraft", False))
+
+    head: str | None = None
+    iterations = iterations_data.get("value")
+    if isinstance(iterations, list) and iterations:
+        last_iter = iterations[-1]
+        if isinstance(last_iter, dict):
+            source_commit = last_iter.get("sourceRefCommit")
+            if isinstance(source_commit, dict) and source_commit.get("commitId"):
+                head = sanitize_text(source_commit.get("commitId")).lower()
+    if not head:
+        last_merge_source = pr_data.get("lastMergeSourceCommit")
+        if isinstance(last_merge_source, dict) and last_merge_source.get("commitId"):
+            head = sanitize_text(last_merge_source.get("commitId")).lower()
+
+    merge_status = sanitize_text(pr_data.get("mergeStatus")).lower()
+    if merge_status == "conflicts":
+        mergeability = "conflicting"
+    elif merge_status == "succeeded":
+        mergeability = "clean"
+    else:
+        mergeability = "unknown"
+
+    checks: list[CheckRecord] = []
+    policies: list[PolicyRecord] = []
+    for item in policies_data:
+        if not isinstance(item, dict):
+            continue
+        cfg = item.get("configuration")
+        if not isinstance(cfg, dict):
+            continue
+        if cfg.get("isDeleted") is True or cfg.get("isEnabled") is False:
+            continue
+
+        status = sanitize_text(item.get("status")).lower()
+        if not status or status == "notapplicable":
+            continue
+
+        cfg_id = sanitize_text(cfg.get("id"))
+        type_obj = cfg.get("type") if isinstance(cfg.get("type"), dict) else {}
+        type_id = sanitize_text(type_obj.get("id")).lower()
+        type_name = sanitize_text(type_obj.get("displayName")) or "Policy"
+        settings = cfg.get("settings") if isinstance(cfg.get("settings"), dict) else {}
+        context = item.get("context") if isinstance(item.get("context"), dict) else {}
+
+        display_name = sanitize_text(settings.get("displayName"))
+        if not display_name and type_id == AZDO_BUILD_POLICY_TYPE:
+            display_name = sanitize_text(context.get("buildDefinitionName"))
+        label = f"{cfg_id} {type_name} {display_name}".strip() if display_name else f"{cfg_id} {type_name}".strip()
+
+        if type_id in AZDO_CHECK_POLICY_TYPES:
+            build_id = sanitize_text(context.get("buildId"))
+            eval_id = sanitize_text(item.get("evaluationId"))
+            completed_date = sanitize_text(item.get("completedDate"))
+            eval_commit = sanitize_text(context.get("lastMergeSourceCommitId")).lower()
+            manual_queue_only = bool(settings.get("manualQueueOnly", False)) and type_id == AZDO_BUILD_POLICY_TYPE
+            category = classify_azure_check(status, manual_queue_only, bool(build_id))
+            is_blocking = bool(cfg.get("isBlocking", True))
+
+            is_stale = bool(context.get("isExpired", False)) or bool(context.get("buildIsNotCurrent", False))
+            if head and eval_commit and eval_commit != head:
+                is_stale = True
+
+            generation = f"build={build_id}|eval={eval_id}|commit={eval_commit}|done={completed_date}"
+            checks.append(
+                CheckRecord(
+                    key=f"azdo:{cfg_id}",
+                    name=label,
+                    raw_status=status,
+                    category=category,
+                    generation=generation,
+                    is_blocking=is_blocking,
+                    is_stale_for_head=is_stale,
+                )
+            )
+        else:
+            policies.append(PolicyRecord(key=f"azdo:{cfg_id}", name=label, status=status))
+
+    reviews: list[ReviewRecord] = []
+    for reviewer in pr_data.get("reviewers") or []:
+        if not isinstance(reviewer, dict):
+            continue
+        vote = reviewer.get("vote")
+        if vote is None or vote == 0:
+            continue
+        rid = sanitize_text(reviewer.get("id") or reviewer.get("uniqueName") or reviewer.get("displayName"))
+        name = sanitize_text(reviewer.get("displayName") or reviewer.get("uniqueName") or rid)
+        reviews.append(ReviewRecord(key=f"azdo:{rid}", label=name, state=f"vote {vote}"))
+
+    comment_ids: set[str] = set()
+    threads = threads_data.get("value")
+    if isinstance(threads, list):
+        for thread in threads:
+            if not isinstance(thread, dict) or thread.get("isDeleted") is True:
+                continue
+            tid = sanitize_text(thread.get("id"))
+            for comment in thread.get("comments") or []:
+                if not isinstance(comment, dict) or comment.get("isDeleted") is True:
+                    continue
+                if sanitize_text(comment.get("commentType")).lower() == "system":
+                    continue
+                cid = sanitize_text(comment.get("id"))
+                comment_ids.add(f"thread:{tid}:{cid}")
+
+    return Snapshot(
+        state=state,
+        is_draft=is_draft,
+        head=head,
+        mergeability=mergeability,
+        behind_base="unknown",
+        review_decision=None,
+        checks=tuple(checks),
+        policies=tuple(policies),
+        reviews=tuple(reviews),
+        comment_ids=frozenset(comment_ids),
+    )
+
+
+def azdo_invoke(
+    resource: str,
+    org_url: str,
+    project_id: str,
+    repo_id: str,
+    number: str,
+    deadline: float,
+) -> dict[str, Any]:
+    return run_json_command(
+        [
+            "ws",
+            "az",
+            "devops",
+            "invoke",
+            "--org",
+            org_url,
+            "--area",
+            "git",
+            "--resource",
+            resource,
+            "--route-parameters",
+            f"project={project_id}",
+            f"repositoryId={repo_id}",
+            f"pullRequestId={number}",
+            "--output",
+            "json",
+        ],
+        deadline - time.monotonic(),
+        dict,
+    )
+
+
+def fetch_snapshot(url: str, deadline: float) -> Snapshot:
+    gh_match = GITHUB_URL_RE.match(url)
+    if gh_match:
+        owner, repo, number = gh_match.group(1), gh_match.group(2), gh_match.group(3)
+        repository = f"{owner}/{repo}"
+        pr_data = run_json_command(
+            [
+                "ws",
+                "gh",
+                "pr",
+                "view",
+                number,
+                "--repo",
+                repository,
+                "--json",
+                "state,isDraft,headRefOid,mergeable,mergeStateStatus,reviewDecision,statusCheckRollup,reviews,comments",
+            ],
+            deadline - time.monotonic(),
+            dict,
+        )
+        review_comments = run_json_command(
+            ["ws", "gh", "api", f"repos/{repository}/pulls/{number}/comments", "--paginate", "--slurp"],
+            deadline - time.monotonic(),
+            list,
+        )
+        return parse_github_snapshot(pr_data, review_comments)
+
+    az_match = AZURE_URL_RE.match(url)
+    if az_match:
+        org_name, number = az_match.group(1), az_match.group(4)
+        org_url = f"https://dev.azure.com/{org_name}"
+        pr_data = run_json_command(
+            ["ws", "az", "repos", "pr", "show", "--id", number, "--org", org_url, "--output", "json"],
+            deadline - time.monotonic(),
+            dict,
+        )
+        policies_data = run_json_command(
+            ["ws", "az", "repos", "pr", "policy", "list", "--id", number, "--org", org_url, "--output", "json"],
+            deadline - time.monotonic(),
+            list,
+        )
+        repo_obj = pr_data.get("repository") if isinstance(pr_data.get("repository"), dict) else {}
+        project_obj = repo_obj.get("project") if isinstance(repo_obj.get("project"), dict) else {}
+        repo_id = sanitize_text(repo_obj.get("id"))
+        project_id = sanitize_text(project_obj.get("id"))
+        if not repo_id or not project_id:
+            raise ReadError("Azure DevOps PR response missing repository or project id")
+
+        iterations_data = azdo_invoke("pullRequestIterations", org_url, project_id, repo_id, number, deadline)
+        threads_data = azdo_invoke("pullRequestThreads", org_url, project_id, repo_id, number, deadline)
+        return parse_azure_snapshot(pr_data, policies_data, iterations_data, threads_data)
+
+    raise ReadError(f"unsupported PR URL: {url}")
+
+
+def init_tracker(baseline: Snapshot) -> WatchTracker:
+    return WatchTracker(
+        baseline=baseline,
+        previous=baseline,
+        seen_active_checks=any(c.category == "running" for c in baseline.checks),
+        baseline_mergeability=baseline.mergeability,
+        baseline_behind_base=baseline.behind_base,
+        known_generations_by_key={c.key: c.generation for c in baseline.checks},
+    )
+
+
+def update_tracker(tracker: WatchTracker, current: Snapshot) -> None:
+    if current.head and tracker.previous.head and current.head != tracker.previous.head:
+        tracker.seen_active_checks = any(c.category == "running" for c in current.checks)
+    else:
+        if any(c.category == "running" for c in current.checks):
+            tracker.seen_active_checks = True
+        for check in current.checks:
+            if tracker.known_generations_by_key.get(check.key) != check.generation:
+                tracker.seen_active_checks = True
+
+    if tracker.baseline_mergeability == "unknown" and current.mergeability == "clean":
+        tracker.baseline_mergeability = "clean"
+    if tracker.baseline_behind_base == "unknown" and current.behind_base == "no":
+        tracker.baseline_behind_base = "no"
+
+    for check in current.checks:
+        tracker.known_generations_by_key[check.key] = check.generation
+
+    tracker.previous = current
+
+
+def non_manual_checks(snapshot: Snapshot) -> list[CheckRecord]:
+    return [c for c in snapshot.checks if c.category != "manual"]
+
+
+def active_failed_checks(snapshot: Snapshot) -> list[CheckRecord]:
+    return [c for c in non_manual_checks(snapshot) if c.category == "failure" and not c.is_stale_for_head]
+
+
+def checks_all_terminal_for_head(snapshot: Snapshot) -> bool:
+    relevant = non_manual_checks(snapshot)
+    if not relevant:
+        return False
+    if any(c.category in ("running", "unknown") for c in relevant):
+        return False
+    if any(c.is_blocking and c.is_stale_for_head for c in relevant):
+        return False
+    return any(not c.is_stale_for_head for c in relevant)
+
+
+def check_fingerprint(snapshot: Snapshot) -> tuple[str | None, tuple[tuple[str, str, str], ...]]:
+    checks = tuple(sorted((c.key, c.category, c.generation) for c in non_manual_checks(snapshot)))
+    return snapshot.head, checks
+
+
+def failed_check_fingerprint(snapshot: Snapshot) -> tuple[str | None, tuple[tuple[str, str], ...]]:
+    failed = tuple(sorted((c.key, c.generation) for c in active_failed_checks(snapshot)))
+    return snapshot.head, failed
+
+
+def head_matches_expected(head: str | None, expected: str | None) -> bool:
+    if not expected:
+        return True
+    if not head:
+        return False
+    return head.lower().startswith(expected.lower())
+
+
+def format_line_changes(baseline: Snapshot, current: Snapshot) -> list[str]:
+    base_lines = baseline.render_lines()
+    curr_lines = current.render_lines()
+    base_counts: dict[str, int] = {}
+    for line in base_lines:
+        base_counts[line] = base_counts.get(line, 0) + 1
+    curr_counts: dict[str, int] = {}
+    for line in curr_lines:
+        curr_counts[line] = curr_counts.get(line, 0) + 1
+
+    changes: list[str] = []
+    seen_base: dict[str, int] = {}
+    for line in base_lines:
+        seen_base[line] = seen_base.get(line, 0) + 1
+        if seen_base[line] > curr_counts.get(line, 0):
+            changes.append(f"was: {line}")
+
+    seen_curr: dict[str, int] = {}
+    for line in curr_lines:
+        seen_curr[line] = seen_curr.get(line, 0) + 1
+        if seen_curr[line] > base_counts.get(line, 0):
+            changes.append(f"now: {line}")
+
+    return changes
+
+
+def compute_poll_changes(
+    config: Config,
+    tracker: WatchTracker,
+    previous: Snapshot,
+    current: Snapshot,
+) -> PollChanges:
+    base = tracker.baseline
+    line_changes = format_line_changes(base, current)
+    state_changed = current.state != base.state or current.is_draft != base.is_draft
+
+    prev_checks_by_key = {c.key: c for c in previous.checks}
+    base_checks_by_key = {c.key: c for c in base.checks}
+
+    newly_failed: list[CheckRecord] = []
+    check_changed = False
+    for check in non_manual_checks(current):
+        prev_c = prev_checks_by_key.get(check.key)
+        base_c = base_checks_by_key.get(check.key)
+        if base_c is None or base_c.category != check.category or base_c.raw_status != check.raw_status or base_c.generation != check.generation:
+            check_changed = True
+        if check.category == "failure" and not check.is_stale_for_head:
+            changed_from_prev = prev_c is None or prev_c.category != "failure" or prev_c.generation != check.generation
+            changed_from_base = base_c is None or base_c.category != "failure" or base_c.generation != check.generation
+            if changed_from_prev or changed_from_base:
+                newly_failed.append(check)
+
+    if not check_changed:
+        curr_keys = {c.key for c in non_manual_checks(current)}
+        if any(c.key not in curr_keys for c in non_manual_checks(base)):
+            check_changed = True
+
+    head_changed = current.head is not None and base.head is not None and current.head != base.head
+    review_changed = (
+        current.review_decision != base.review_decision
+        or {r.key: r.state for r in current.reviews} != {r.key: r.state for r in base.reviews}
+    )
+    comment_changed = current.comment_ids != base.comment_ids
+
+    mergeability_changed = (
+        current.mergeability != "unknown"
+        and (
+            (tracker.baseline_mergeability == "unknown" and current.mergeability == "conflicting")
+            or (tracker.baseline_mergeability != "unknown" and current.mergeability != tracker.baseline_mergeability)
+        )
+    )
+    behind_changed = (
+        current.behind_base != "unknown"
+        and (
+            (tracker.baseline_behind_base == "unknown" and current.behind_base == "yes")
+            or (tracker.baseline_behind_base != "unknown" and current.behind_base != tracker.baseline_behind_base)
+        )
+    )
+    conflict_changed = mergeability_changed or behind_changed
+
+    checks_done = (
+        (check_changed or tracker.seen_active_checks)
+        and checks_all_terminal_for_head(current)
+        and head_matches_expected(current.head, config.expect_head)
+    )
+
+    match_hit = False
+    if config.match is not None:
+        new_display_lines = [line[5:] for line in line_changes if line.startswith("now: ")]
+        match_hit = any(config.match.search(line) for line in new_display_lines)
+
+    extra_notes: list[str] = []
+    if not line_changes:
+        for check in non_manual_checks(current):
+            base_c = base_checks_by_key.get(check.key)
+            if base_c and base_c.generation != check.generation:
+                extra_notes.append(f"rerun: {check.display_line()}")
+        if comment_changed and len(current.comment_ids) == len(base.comment_ids):
+            extra_notes.append(f"now: comment set changed (count: {len(current.comment_ids)})")
+        if head_changed and current.head_short() == base.head_short():
+            extra_notes.append(f"now: head: {current.head}")
+
+    report_lines = line_changes + extra_notes
+    anything_changed = bool(line_changes) or check_changed or head_changed or comment_changed
+
+    return PollChanges(
+        state_changed=state_changed,
+        failed_checks=tuple(newly_failed),
+        head_changed=head_changed,
+        review_changed=review_changed,
+        comment_changed=comment_changed,
+        conflict_changed=conflict_changed,
+        checks_done=checks_done,
+        match_hit=match_hit,
+        anything_changed=anything_changed,
+        report_lines=report_lines,
+    )
+
+
+def evaluate_poll(
+    config: Config,
+    tracker: WatchTracker,
+    previous: Snapshot,
+    current: Snapshot,
+) -> tuple[str | None, bool, list[str]]:
+    changes = compute_poll_changes(config, tracker, previous, current)
+    if changes.state_changed:
+        return ("state", False, changes.report_lines or [f"now: state: {current.state_label()}"])
+
+    ordered_rules = [
+        ("check-failed", bool(changes.failed_checks), False),
+        ("commit", changes.head_changed, False),
+        ("review", changes.review_changed, False),
+        ("comment", changes.comment_changed, False),
+        ("match", changes.match_hit, False),
+        ("checks-done", changes.checks_done, True),
+        ("conflict", changes.conflict_changed, True),
+        ("any", changes.anything_changed, False),
+    ]
+    for event_name, triggered, needs_confirm in ordered_rules:
+        if not triggered:
+            continue
+        if event_name == "match":
+            return ("match", False, changes.report_lines)
+        if event_name in config.events:
+            details = changes.report_lines
+            if event_name == "check-failed" and not details:
+                details = [f"now: {c.display_line()}" for c in changes.failed_checks]
+            return (event_name, needs_confirm, details)
+
+    return (None, False, changes.report_lines)
+
+
+def check_initial_match(config: Config, baseline: Snapshot) -> str | None:
+    if config.expect_head and not head_matches_expected(baseline.head, config.expect_head):
+        return None
+    check_only_events = bool(config.events) and set(config.events) <= {"checks-done", "check-failed"}
+    if not check_only_events and not config.expect_head:
+        return None
+    if "check-failed" in config.events and active_failed_checks(baseline):
+        return "check-failed"
+    if "checks-done" in config.events and checks_all_terminal_for_head(baseline):
+        return "checks-done"
+    return None
+
+
+def confirm_still_matches(event_kind: str, candidate: Snapshot, confirmed: Snapshot) -> bool:
+    if confirmed.state != candidate.state or confirmed.is_draft != candidate.is_draft:
+        return False
+    if event_kind == "checks-done":
+        return check_fingerprint(confirmed) == check_fingerprint(candidate) and checks_all_terminal_for_head(confirmed)
+    if event_kind == "check-failed":
+        cand_head, cand_failed = failed_check_fingerprint(candidate)
+        conf_head, conf_failed = failed_check_fingerprint(confirmed)
+        return conf_head == cand_head and bool(cand_failed) and set(cand_failed) <= set(conf_failed)
+    if event_kind == "conflict":
+        if confirmed.head != candidate.head:
+            return False
+        if confirmed.mergeability == "unknown" and candidate.mergeability != "unknown":
+            return False
+        if confirmed.behind_base == "unknown" and candidate.behind_base != "unknown":
+            return False
+        return confirmed.mergeability == candidate.mergeability and confirmed.behind_base == candidate.behind_base
+    return True
+
+
+def confirm_candidate(
+    url: str,
+    deadline: float,
+    fetcher: Callable[[str, float], Snapshot],
+    clock: Callable[[], float],
+    sleeper: Callable[[float], None],
+    confirm_seconds: float,
+) -> Snapshot | None:
+    wait_for = min(confirm_seconds, max(0.0, deadline - clock()))
+    if wait_for <= 0:
+        return None
+    sleeper(wait_for)
+    if clock() >= deadline:
+        return None
+    return fetcher(url, deadline)
+
+
+def snapshot_matches_baseline(baseline: Snapshot, latest: Snapshot) -> bool:
+    if format_line_changes(baseline, latest):
+        return False
+    if baseline.head != latest.head or baseline.comment_ids != latest.comment_ids:
+        return False
+    base_gens = {c.key: c.generation for c in non_manual_checks(baseline)}
+    latest_gens = {c.key: c.generation for c in non_manual_checks(latest)}
+    return base_gens == latest_gens
+
+
+def run_wait(
+    config: Config,
+    fetcher: Callable[[str, float], Snapshot] = fetch_snapshot,
+    clock: Callable[[], float] = time.monotonic,
+    sleeper: Callable[[float], None] = time.sleep,
+    confirm_seconds: float = CONFIRM_SECONDS,
+) -> tuple[int, str]:
+    deadline = clock() + config.minutes * 60
+
+    try:
+        baseline = fetcher(config.url, deadline)
+    except ReadError as exc:
+        return (2, f"READ FAILED {config.url}\n{exc}")
+
+    if baseline.state.lower() in TERMINAL_PR_STATES:
+        return (0, "\n".join([f"ALREADY FINISHED {config.url}", *baseline.render_lines()]))
+
+    tracker = init_tracker(baseline)
+
+    initial_event = check_initial_match(config, baseline)
+    if initial_event is not None:
+        try:
+            confirmed = confirm_candidate(config.url, deadline, fetcher, clock, sleeper, confirm_seconds)
+        except ReadError:
+            confirmed = None
+        if confirmed is not None:
+            if confirmed.state.lower() in TERMINAL_PR_STATES:
+                return (0, "\n".join([f"ALREADY FINISHED {config.url}", *confirmed.render_lines()]))
+            if confirm_still_matches(initial_event, baseline, confirmed):
+                return (0, "\n".join([f"ALREADY MATCHED ({initial_event}) {config.url}", *confirmed.render_lines()]))
+            update_tracker(tracker, confirmed)
+
+    latest = tracker.previous
+    consecutive_poll_failures = 0
+    consecutive_confirm_failures = 0
+    unconfirmed_event: tuple[str, list[str]] | None = None
+    last_error: str | None = None
+
+    while True:
+        remaining = deadline - clock()
+        if remaining <= 0:
+            break
+        sleep_time = min(float(config.interval), remaining)
+        if sleep_time > 0:
+            sleeper(sleep_time)
+        if clock() >= deadline:
+            break
+
+        try:
+            current = fetcher(config.url, deadline)
+        except ReadError as exc:
+            last_error = str(exc)
+            consecutive_poll_failures += 1
+            if consecutive_poll_failures >= MAX_CONSECUTIVE_FAILURES:
+                return (2, f"READ FAILED {MAX_CONSECUTIVE_FAILURES} times in a row {config.url}\n{last_error}")
+            continue
+
+        consecutive_poll_failures = 0
+        previous = tracker.previous
+        update_tracker(tracker, current)
+        latest = current
+
+        event_kind, needs_confirm, report_lines = evaluate_poll(config, tracker, previous, current)
+        if event_kind is None:
+            continue
+
+        if not needs_confirm:
+            return (0, "\n".join([f"CHANGED {config.url}", *report_lines]))
+
+        unconfirmed_event = (event_kind, report_lines)
+        try:
+            confirmed = confirm_candidate(config.url, deadline, fetcher, clock, sleeper, confirm_seconds)
+        except ReadError as exc:
+            last_error = str(exc)
+            consecutive_confirm_failures += 1
+            if consecutive_confirm_failures >= MAX_CONSECUTIVE_FAILURES:
+                return (2, f"READ FAILED confirming {event_kind} {MAX_CONSECUTIVE_FAILURES} times {config.url}\n{last_error}")
+            continue
+
+        if confirmed is None:
+            break
+
+        consecutive_confirm_failures = 0
+        prev_before_confirm = tracker.previous
+        update_tracker(tracker, confirmed)
+        latest = confirmed
+
+        if confirmed.state != baseline.state or confirmed.is_draft != baseline.is_draft:
+            return (0, "\n".join([f"CHANGED {config.url}", *format_line_changes(baseline, confirmed)]))
+
+        if confirm_still_matches(event_kind, current, confirmed):
+            final_lines = format_line_changes(baseline, confirmed) or report_lines
+            return (0, "\n".join([f"CHANGED {config.url}", *final_lines]))
+
+        follow_event, follow_confirm, follow_lines = evaluate_poll(config, tracker, prev_before_confirm, confirmed)
+        if follow_event is not None and not follow_confirm:
+            return (0, "\n".join([f"CHANGED {config.url}", *follow_lines]))
+
+    if unconfirmed_event is not None and (consecutive_confirm_failures > 0 or consecutive_poll_failures > 0):
+        kind, lines = unconfirmed_event
+        out = [f"UNCONFIRMED ({kind}) in {config.minutes} minutes {config.url}", *lines]
+        if last_error:
+            out.append(f"last error: {last_error}")
+        return (2, "\n".join(out))
+
+    if consecutive_poll_failures > 0 and last_error:
+        out = [f"READ DEGRADED in {config.minutes} minutes {config.url}", f"last error: {last_error}", *latest.render_lines()]
+        return (2, "\n".join(out))
+
+    if snapshot_matches_baseline(baseline, latest):
+        return (0, "\n".join([f"NO CHANGE in {config.minutes} minutes {config.url}", *baseline.render_lines()]))
+
+    final_changes = format_line_changes(baseline, latest)
+    out = [
+        f"NO MATCH in {config.minutes} minutes {config.url}",
+        "these changed, but nothing you asked to wait for:",
+        *(final_changes or latest.render_lines()),
+    ]
+    return (0, "\n".join(out))
+
+
+def main(argv: list[str] | None = None) -> int:
+    try:
+        config = parse_args(sys.argv[1:] if argv is None else argv)
+    except ValueError as exc:
+        print(str(exc), file=sys.stderr)
+        print(USAGE, file=sys.stderr)
+        return 64
+
+    code, output = run_wait(config)
+    print(output)
+    return code
+
+
+if __name__ == "__main__":
+    sys.exit(main())
