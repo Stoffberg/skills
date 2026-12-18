@@ -21,6 +21,7 @@ Load this skill last. Finish the investigation, collect the evidence needed for 
 ## Cut on sight
 
 - Filler openers and chatbot lines: praise or agreement openers, "Just a quick update", "I hope this helps", "Let me know if you have any questions".
+- Stock chat phrases and stiff time formats: "Thanks so much!", "super clear!", "We'd love to go ahead", "Two quick things before we lock in...", "all sorted", "Quick recap...", and "9:00 a.m." (use `09:00` or `9am`). Skip forced stock closers like "Shout if you need anything else" unless they genuinely fit.
 - AI vocabulary: delve, crucial, underscore, foster, pivotal, testament, landscape, showcase, leverage, utilize, additionally, enhance. Say "use", "is", "has".
 - Trailing "-ing" phrases that add no fact ("..., ensuring a smooth rollout").
 - "Not just X, but Y" and other contrastive setups. State the point.
@@ -39,12 +40,18 @@ Load this skill last. Finish the investigation, collect the evidence needed for 
 
 This covers Teams, Slack, WhatsApp, email, and ticket or PR comments the user will post.
 
-- **Chat default (Slack, Teams, WhatsApp): 1 to 3 short, airy lines (~30 to 70 words max unless asked for detail).** Put a blank line between thoughts. Use contractions, relaxed openings (`Hey Sam,`, `Morning Alex,`) and casual closers when they fit (`Shout if you want to run through it`, `What's your take?`). Sound like a person typing, not a status report.
+- **Mirror the person and thread first.** Before drafting on WhatsApp, Teams or Slack, read the last 10 to 15 messages with that exact person or channel and match the user's real greeting, register, language mix, emoji level and brevity. Never flatten close peers, teammates and formal/external contacts into one polite template.
+- **Chat brevity and punctuation (WhatsApp, Teams, Slack):** Quick replies should be 1 to 2 short lines, not multi-paragraph updates (~30 to 70 words max even when giving context, unless asked for detail). Put a blank line between thoughts. Use contractions and natural openings (`Hey Sam,`, `Morning Alex,`, or none on quick replies). Drop trailing periods on casual single-line chat replies (end with nothing, `!`, `?`, or a light emoji) while keeping normal sentence-initial capitals; use normal punctuation on longer multi-sentence explanations or formal/external replies. Sound like a person typing, not a status report.
+- **Channel nuance:**
+  - *Teams:* vary register sharply by recipient (terse/casual with close peers, language-matched with bilingual colleagues, crisp/polite with managers or external stakeholders).
+  - *Slack:* never ship stiff or template-sounding messages; match the channel's exact cadence.
+  - *Email:* keep it direct and concise (1 to 4 crisp lines, `Hi <Name>,` and a plain sign-off).
+- **Never repeat what they already know.** Do not echo back a recipient's own address, email, booking code or details from the message they just sent, and never write "Quick recap..." summaries of their message.
 - **Let links carry the detail.** If a spike, report, doc, PR or ticket holds the full story, link it inline and give only the short takeaway. Never repeat counts, timelines, IDs, SHAs, IAM paths or architecture lists that already live in the link.
 - **Banned in chat messages:** bold text, headings, numbered sections and backticks (unless the reader has to copy-paste a command).
 - **Only what they need.** Work out what this reader needs from their side: what changed for them and what, if anything, they have to do. Leave out details they won't care about, even true ones that took work to find. Name a cause in a few words, never the whole story.
 - **Longer registers only when the channel needs it:**
-  - *Email, handoffs, PR or ticket comments:* one or two short paragraphs the reader can act on without a call. A list only for real items such as steps or names.
+  - *Handoffs, PR or ticket comments (and detailed emails):* one or two short paragraphs the reader can act on without a call. A list only for real items such as steps or names.
   - *Pushback or trade-off (peers):* state your take and the main reason in 2 to 4 sentences, link the full doc, and end with the question. Don't pre-answer every possible objection.
 - **Between two rules, never in a code block.** Return the draft as rendered Markdown in chat so it copies formatted, with a `---` line above it and a `---` line below it. Nothing else goes between the two lines.
 - **Links, always and inline.** Find every link the reader might open (PR, ticket, doc, dashboard, page) before drafting, and embed each on the words it belongs to. Never paste bare URLs, and never make the user ask for a link.
