@@ -25,16 +25,19 @@ rest for the user. Correct is not the same as needed.
 
 - `blocker`: the intended behaviour is proven wrong. It needs evidence the
   Lead can run: a failing test, a command with its output, or a named check
-  that is violated. "This could happen" cannot block.
+  that is violated. "This could happen" cannot block. Low-probability or
+  contrived edge cases outside the real workflow are not blockers even if
+  technically reproducible; classify those as `later`.
 - `quality`: a structural code-quality flaw in the diff: tangled control flow,
   unclear naming, leaky or premature abstraction, or a mismatch with the
   codebase's patterns. Needs a concrete fix or rewrite (no failing test
   required). Not formatting or style nits the linter catches.
 - `remove`: code, tests, guards, options or abstractions the intent does not
   need. Apply these; they shrink the change.
-- `later`: everything else. Rare cases, speculative performance, extra
-  compatibility, defensive guards, hardening, anything outside the intent.
-  Never fixed in this change; listed in the report.
+- `later`: everything else. Low-probability or contrived edge cases, rare
+  cases, speculative performance, extra compatibility, defensive guards,
+  hardening, anything outside the intent. Never fixed in this change; listed
+  in the report.
 
 Not reported at all: issues that existed before the change, formatting or style
 nits, anything the linter, type checker or tests already catch, and cases that
@@ -63,8 +66,9 @@ Write down the proof you already have: what you ran and what you observed.
 
 Use the Verifier from the Roles table in `global/AGENTS.md`, unless the
 user named a model, with a fresh delegate for the review and for the check.
-If nothing can run the Verifier, report the blocker; do not substitute
-another role's model.
+Pass the exact options from the Roles table (high reasoning effort,
+`serviceTier: "default"`, never fast mode). If nothing can run the Verifier,
+report the blocker; do not substitute another role's model.
 
 Do not edit the scoped files while a review runs. A timeout, an error or no
 reply is not approval: cancel it and restart with the ledger.
@@ -79,11 +83,15 @@ See: git diff <base> [-- <paths>]; git status --short (read untracked).
 First: does the evidence prove the intent? Then read the diff and
 surrounding code for bugs, broken callers, mismatch with intent, and
 structural code quality (readability, control flow, naming, codebase fit).
-blocker = intent proven wrong. Attach a failing test, a command and its
+Be disciplined with severity: you are very comprehensive, so separate proven
+defects in the intended workflow and real structural code-quality flaws from
+low-probability or defensive edge cases (always mark edge cases `later`, never
+`blocker`).
+blocker = intent proven wrong in the real workflow. Attach a failing test, a command and its
 output, or the named check violated, that I can run. No evidence, no blocker.
 quality = structural code-quality flaw (control flow, naming, abstraction, codebase fit). Attach a concrete fix; no failing test needed.
 remove = code, tests, guards, options, abstractions the intent does not need.
-later = rest: rare cases, perf, compat, guards, hardening, outside intent.
+later = rest: low-probability or contrived edge cases, rare cases, perf, compat, guards, hardening, outside intent.
 Do not report: pre-existing issues, formatting or style nits, what
 lint/types/tests catch, inputs or state the intent does not mention.
 Reply:
@@ -92,6 +100,12 @@ S1 [blocker|quality|remove|later] <file>:<line> <claim>. Evidence: <how to run o
 ```
 
 ## 3. Answer findings once
+
+The Verifier is very comprehensive and often surfaces edge cases alongside
+real bugs; not every recommended fix should be implemented. Fix proven bugs
+in the intended path and clear structural code-quality flaws, and decline
+low-probability or defensive edge cases to the `later` list rather than
+hardening for them.
 
 Check each finding and its severity yourself. A `blocker` without runnable
 evidence is `later`.

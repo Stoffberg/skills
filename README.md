@@ -8,7 +8,7 @@
 
 [![Runs in T3 Code](https://img.shields.io/badge/runs%20in-T3%20Code-111)](https://t3.codes)
 [![Builds with Antigravity](https://img.shields.io/badge/builds%20with-Antigravity-111)](#requirements)
-[![Reviews with Claude Code](https://img.shields.io/badge/reviews%20with-Claude%20Code-111?logo=claude&logoColor=white)](#roles)
+[![Reviews with Codex](https://img.shields.io/badge/reviews%20with-Codex-111)](#roles)
 [![macOS and Linux](https://img.shields.io/badge/platform-macOS%20%7C%20Linux-111)](#requirements)
 [![License: MIT](https://img.shields.io/badge/license-MIT-111)](./LICENSE)
 

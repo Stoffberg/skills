@@ -14,9 +14,10 @@
 
 ## Roles
 - Skills and rules name a role, not a model. This table is the only place a model is named.
+- Never use fast mode (`serviceTier: "priority"`, Claude `fastMode: true`, or any equivalent speed-premium tier) on any model or delegate. Always pass `serviceTier: "default"` on Codex. I will enable fast mode manually if I really need something done quickly.
 - Lead: the agent I am talking to in the thread. I start new work on Gemini 4 Neon, high (`antigravity` provider). Scopes, builds, proves, runs `verify`, files and merges.
-- Advisor: Claude Mythos 5.2 (high) where the provider offers it, else Claude Fable 5.2 (high). For high-level questions and second opinions; it does not write the change.
-- Verifier: Claude Opus 5.5, fast mode, high effort (always high effort, including the fix-check pass; never use another reasoning effort on Opus 5.5). Escalate to Claude Mythos 5.2 (high) where the provider offers it, else Claude Fable 5.2 (high), only when the change modifies auth or permission enforcement, money movement, or destructive data changes (not routine changes near those areas). Reviews a change for correctness and code quality; it is never the model that built it.
+- Advisor: GPT-6.3 Astra (`codex` provider), high reasoning effort, `serviceTier: "default"`. For high-level questions and second opinions on direction, design, security and code quality; it does not write the change.
+- Verifier: GPT-6.3 Astra (`codex` provider), high reasoning effort, `serviceTier: "default"` (always high reasoning effort and default service tier, including the fix-check pass). Reviews a change for correctness and code quality; it is never the model that built it.
 - Resolve a role to a provider and model with `orchestrator_capabilities` at the time of use. If a role's model is unavailable, say so and stop; never swap in another role's model.
 - The Lead runs `verify` itself, automatically inside `develop` and on any code change; delegates never start it. The Lead may invoke `advise` and `correct` unasked when the situation warrants it.
 

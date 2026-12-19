@@ -22,17 +22,22 @@ calls.
 ## How
 
 1. Resolve the Advisor from the Roles table in `global/AGENTS.md` with
-   `orchestrator_capabilities`, at high reasoning effort. If it cannot run,
-   say so; do not substitute another role's model.
+   `orchestrator_capabilities`, using high reasoning effort and default
+   service tier (`serviceTier: "default"`, never fast mode). If it cannot
+   run, say so; do not substitute another role's model.
 2. Brief it as a peer with no history: the goal, the constraints, what
    exists today (paths it can read), the options you see and the one you
    lean towards, and the specific question. Ask it to name holes in quality,
-   security and design, say whether the direction is right, and say what it
-   would do instead. Read-only: no edits, commits, comments or subagents.
+   security and design, say whether the direction is right, say what it
+   would do instead, and separate real architectural, security or
+   code-quality flaws from low-probability edge cases so we do not
+   over-engineer. Read-only: no edits, commits, comments or subagents.
 3. Follow up in the same conversation when a trade-off or risk needs
    exploring. Stop when you can decide; you are not seeking its approval.
-4. Weigh its answer against the code yourself. Take what holds up, and say
-   what you rejected and why.
+4. Weigh its answer against the code yourself. The Advisor is very
+   comprehensive and surfaces edge cases alongside real risks: take what
+   holds up for the real workflow, and decline speculative edge-case
+   hardening with a reason.
 
 ## Boundaries
 
