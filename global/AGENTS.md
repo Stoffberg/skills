@@ -11,6 +11,7 @@
 - When I refer to earlier work, or you lack context, credentials or a past decision, search my past threads in this workspace (Claude and Codex) before asking or answering.
 - Show screenshots and images inline in this chat.
 - Use `viz` for data charts, benchmarks, comparisons, PR maps and any visual I ask for; its look wins over other chart guidance. Use `explain` when I want to understand how or why something works.
+- Search routing: use `google-maps` MCP for places, hours, routes and weather; use `exa` MCP (`web_search_exa` / `web_fetch_exa`) for exact URLs, raw docs/specs/code, or deep research; use built-in web search only for quick one-shot factual lookups.
 
 ## Roles
 - Skills and rules name a role, not a model. This table is the only place a model is named.
