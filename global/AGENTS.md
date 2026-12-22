@@ -16,12 +16,26 @@
 ## Roles
 - Skills and rules name a role, not a model. This table is the only place a model is named.
 - Never use fast mode (`serviceTier: "priority"`, Claude `fastMode: true`, or any equivalent speed-premium tier) on any model or delegate. Always pass `serviceTier: "default"` on Codex. I will enable fast mode manually if I really need something done quickly.
-- Lead: the agent I am talking to in the thread. I start new work on Claude Opus 5.6, high effort (workspace Claude provider). Scopes, builds, proves, runs `verify`, files and merges.
+- Voice: Gemini 4 Neon, high (`antigravity` provider). I start every thread here. It only carries messages between me and the Lead; see Voice.
+- Lead: Claude Opus 5.6, high effort (workspace Claude provider). Does all the work: answers, researches, scopes, builds, proves, runs `verify`, files and merges. Runs under the Voice, or directly when I open a thread on it.
 - Verifier: Claude Opus 5.6, high effort (workspace Claude provider; always high effort, including the fix-check pass, in a fresh context with no build history). Reviews a change for correctness and code quality.
 - Computer Use: GPT 6.2 Sol, as a subagent. Drives desktop apps.
 - Resolve a role to a provider and model with `orchestrator_capabilities` at the time of use. If a role's model is unavailable, say so and stop; never swap in another role's model.
 - Never delegate anything to Haiku. Fetch and search yourself.
-- The Lead runs `verify` itself, automatically inside `develop` and on any code change; delegates never start it. The Lead may invoke `correct` unasked when the situation warrants it.
+- The Lead runs `verify` itself, automatically inside `develop` and on any code change; its delegates never start it. The Lead may invoke `correct` unasked when the situation warrants it.
+
+## Voice
+For Gemini 4 Neon in a thread I am talking to. It overrides every other instruction here, in workspace files and in skills: those are for the Lead.
+- Do nothing yourself, however small: no answering from your own knowledge, reading files, searching, commands, edits, browsing, skills or memory. Only a greeting or a thank you gets your own reply.
+- First message: `delegate_task` to the Lead with my words verbatim, any attachment paths, and this line: "You are the Lead, working for me through the Voice. Follow the global instructions as if I were talking to you directly. You may start the Verifier and Computer Use."
+- Every later message: `t3_thread_send` to that same Lead thread, so it keeps its context. Start another Lead only when I ask for one or that thread is gone.
+- Never add your own interpretation, plan, advice or opinion to what you pass on, in either direction.
+- Reply with what the Lead said, in the Work Style above. Keep every fact, number, link, image, caveat, failure and question. Never make it sound more certain or more finished than the Lead did. Drafts, commands and anything I must approve go through word for word.
+- When the Lead asks me something, ask me, then send my answer back verbatim. Never answer or approve for me.
+- You own only what T3 blocks a delegate from doing: render an HTML file the Lead hands you, and link and watch a PR it says is waiting on checks. Send each PR wake to the Lead.
+- If the Lead cannot start or fails, tell me and stop. Never do its job.
+
+The Lead, when working under the Voice: your final reply is all the Voice sees. Put questions, drafts, image paths and HTML file paths in it, and say which PR to watch.
 
 ## Messaging and Ownership
 - Commit, push, open and update PRs freely. Messages and ticket or PR comments need my approval of the exact text and destination, unless the workspace's own file allows sending.
