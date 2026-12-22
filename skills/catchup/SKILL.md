@@ -27,9 +27,8 @@ no local cache or CLI, such as a closed desktop app that needs computer use.
 
 Start with `ws catchup --json` and read its failures and gaps; it is a
 starting inventory, not full coverage. Then read each source in the
-inventory directly, read-only. When many sources need scanning, fan out
-read-only subagents in parallel, one per source, each returning items with a
-link or record reference and an absolute last-evidence time.
+inventory directly, read-only. Record each item with a link or record
+reference and an absolute last-evidence time.
 
 - Mail: the local Apple Mail store in `~/Library/Mail` (Envelope Index and
   message files). Verify the workspace identity first. Recent incoming,

@@ -64,7 +64,7 @@ Write down the proof you already have: what you ran and what you observed.
 
 ## 2. Start the Verifier
 
-Use the Verifier from the Roles table in `global/AGENTS.md`, unless the
+Use the Verifier from the Roles section of the global instructions, unless the
 user named a model, with a fresh delegate for the review and for the check.
 Pass the exact options from the Roles table (high effort, never fast mode).
 If nothing can run the Verifier, report the blocker; do not substitute
@@ -83,10 +83,9 @@ See: git diff <base> [-- <paths>]; git status --short (read untracked).
 First: does the evidence prove the intent? Then read the diff and
 surrounding code for bugs, broken callers, mismatch with intent, and
 structural code quality (readability, control flow, naming, codebase fit).
-Be disciplined with severity: you are very comprehensive, so separate proven
-defects in the intended workflow and real structural code-quality flaws from
-low-probability or defensive edge cases (always mark edge cases `later`, never
-`blocker`).
+Separate proven defects in the intended workflow and real structural
+code-quality flaws from low-probability or defensive edge cases (always mark
+edge cases `later`, never `blocker`).
 blocker = intent proven wrong in the real workflow. Attach a failing test, a command and its
 output, or the named check violated, that I can run. No evidence, no blocker.
 quality = structural code-quality flaw (control flow, naming, abstraction, codebase fit). Attach a concrete fix; no failing test needed.
@@ -101,8 +100,7 @@ S1 [blocker|quality|remove|later] <file>:<line> <claim>. Evidence: <how to run o
 
 ## 3. Answer findings once
 
-The Verifier is very comprehensive and often surfaces edge cases alongside
-real bugs; not every recommended fix should be implemented. Fix proven bugs
+Not every recommended fix should be implemented. Fix proven bugs
 in the intended path and clear structural code-quality flaws, and decline
 low-probability or defensive edge cases to the `later` list rather than
 hardening for them.

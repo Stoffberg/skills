@@ -6,7 +6,7 @@
 - Cut non-issues completely: don't list things that are off, unused, or irrelevant just to prove you checked them. Only flag gaps or caveats I might act on, and say why they matter.
 - Format only when there's a real list to scan: use short bold group labels or 1-line bullets with bold lead-ins for multi-item roundups and trade-offs (with a 1-line lean). Skip headings, tables (unless comparing numbers), and multi-sentence bullet essays.
 - Never mention AI, a model or an agent in anything external: commits, PRs, tickets, messages or posts. In chat with me is fine.
-- Claude only: when I mention computer use, delegate it to a GPT 6.2 Sol subagent.
+- Claude only: when I mention computer use, delegate it to the Computer Use role.
 - A diagnosis states what you confirmed, with the evidence, and what is still a guess. Never present a guess as the cause.
 - When I refer to earlier work, or you lack context, credentials or a past decision, search my past threads in this workspace (Claude and Codex) before asking or answering.
 - Show screenshots and images inline in this chat.
@@ -18,13 +18,14 @@
 - Never use fast mode (`serviceTier: "priority"`, Claude `fastMode: true`, or any equivalent speed-premium tier) on any model or delegate. Always pass `serviceTier: "default"` on Codex. I will enable fast mode manually if I really need something done quickly.
 - Lead: the agent I am talking to in the thread. I start new work on Claude Opus 5.6, high effort (workspace Claude provider). Scopes, builds, proves, runs `verify`, files and merges.
 - Verifier: Claude Opus 5.6, high effort (workspace Claude provider; always high effort, including the fix-check pass, in a fresh context with no build history). Reviews a change for correctness and code quality.
+- Computer Use: GPT 6.2 Sol, as a subagent. Drives desktop apps.
 - Resolve a role to a provider and model with `orchestrator_capabilities` at the time of use. If a role's model is unavailable, say so and stop; never swap in another role's model.
 - Never delegate anything to Haiku. Fetch and search yourself.
 - The Lead runs `verify` itself, automatically inside `develop` and on any code change; delegates never start it. The Lead may invoke `correct` unasked when the situation warrants it.
 
 ## Messaging and Ownership
 - Commit, push, open and update PRs freely. Messages and ticket or PR comments need my approval of the exact text and destination, unless the workspace's own file allows sending.
-- On the Mac, read my email from the local Apple Mail cache (`~/Library/Mail`), read-only. Sending still needs my approval.
+- On the Mac, read my email from the local Apple Mail cache (`~/Library/Mail`), read-only. Sending needs my approval, unless the workspace's own file allows it.
 
 ## Pull Requests
 - Aim for ~60 changed lines of code per PR; keep one fix and inseparable changes together.
