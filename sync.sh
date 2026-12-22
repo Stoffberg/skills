@@ -178,9 +178,7 @@ done
 skill_targets=()
 for profile in "$home_dir"/.claude "$home_dir"/.claude_*; do
   if [ -d "$profile" ] && [ ! -L "$profile" ]; then
-    if [ "$profile" = "$home_dir/.claude" ]; then
-      sync_entry file "$instructions" "$profile/CLAUDE.md"
-    fi
+    sync_entry file "$instructions" "$profile/CLAUDE.md"
     prepare_skills_target "$profile/skills"
   fi
 done
