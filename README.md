@@ -35,7 +35,7 @@ This is my live setup: the skills, global instructions and scripts I run my agen
 ## Requirements
 
 - **T3 Code.** It is important to run this in [T3 Code](https://t3.codes). The skills start reviewers and wait on pull requests through T3's tools.
-- **Access to every model in the [Roles](global/AGENTS.md#roles) section.** The Voice relays, the Lead builds, the Verifier reviews. No role's model is swapped for another role's.
+- **Access to every model in the [Roles](global/AGENTS.md#roles) section.** The Voice translates and communicates, the Lead builds, the Verifier reviews. No role's model is swapped for another role's.
 - **macOS or Linux**, with `gh`, `jq` and `python3`.
 
 `ws` appears in a few skills and is not included. It is a private wrapper that picks the right account for the folder I am in. Plain `gh` and `git` do the same job with one account.
@@ -46,7 +46,7 @@ Skills name a role, never a model. [`global/AGENTS.md`](global/AGENTS.md#roles) 
 
 | Role | Does |
 | --- | --- |
-| Voice | The agent you talk to. Carries messages between you and the Lead, and does nothing else |
+| Voice | The agent you talk to. Shapes your requests, handles conversation and explanations directly, and translates the Lead's progress and results |
 | Lead | Does all the work. Scopes, builds, proves, runs `verify`, files and merges |
 | Verifier | Reviews a change in a fresh context for correctness and code quality |
 
