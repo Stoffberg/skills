@@ -16,11 +16,10 @@
 ## Roles
 - Skills and rules name a role, not a model. This table is the only place a model is named.
 - Never use fast mode (`serviceTier: "priority"`, Claude `fastMode: true`, or any equivalent speed-premium tier) on any model or delegate. Always pass `serviceTier: "default"` on Codex. I will enable fast mode manually if I really need something done quickly.
-- Lead: the agent I am talking to in the thread. I start new work on Gemini 4 Neon, high (`antigravity` provider). Scopes, builds, proves, runs `verify`, files and merges.
-- Advisor: GPT-6.3 Astra (`codex` provider), high reasoning effort, `serviceTier: "default"`. For high-level questions and second opinions on direction, design, security and code quality; it does not write the change.
-- Verifier: GPT-6.3 Astra (`codex` provider), high reasoning effort, `serviceTier: "default"` (always high reasoning effort and default service tier, including the fix-check pass). Reviews a change for correctness and code quality; it is never the model that built it.
+- Lead: the agent I am talking to in the thread. I start new work on Claude Opus 5.6, high effort (workspace Claude provider). Scopes, builds, proves, runs `verify`, files and merges.
+- Verifier: Claude Opus 5.6, high effort (workspace Claude provider; always high effort, including the fix-check pass, in a fresh context with no build history). Reviews a change for correctness and code quality.
 - Resolve a role to a provider and model with `orchestrator_capabilities` at the time of use. If a role's model is unavailable, say so and stop; never swap in another role's model.
-- The Lead runs `verify` itself, automatically inside `develop` and on any code change; delegates never start it. The Lead may invoke `advise` and `correct` unasked when the situation warrants it.
+- The Lead runs `verify` itself, automatically inside `develop` and on any code change; delegates never start it. The Lead may invoke `correct` unasked when the situation warrants it.
 
 ## Messaging and Ownership
 - Commit, push, open and update PRs freely. Messages and ticket or PR comments need my approval of the exact text and destination.

@@ -52,8 +52,6 @@ PR unmerged and start the final message with the question.
 
 ## Other skills, unasked
 
-- `advise` before building, when the work hits an architectural fork, a
-  security-sensitive design, or a premise you doubt.
 - `correct` when a mistake class repeats in this work, or the user corrects
   the same thing twice.
 

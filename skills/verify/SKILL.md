@@ -66,9 +66,9 @@ Write down the proof you already have: what you ran and what you observed.
 
 Use the Verifier from the Roles table in `global/AGENTS.md`, unless the
 user named a model, with a fresh delegate for the review and for the check.
-Pass the exact options from the Roles table (high reasoning effort,
-`serviceTier: "default"`, never fast mode). If nothing can run the Verifier,
-report the blocker; do not substitute another role's model.
+Pass the exact options from the Roles table (high effort, never fast mode).
+If nothing can run the Verifier, report the blocker; do not substitute
+another role's model.
 
 Do not edit the scoped files while a review runs. A timeout, an error or no
 reply is not approval: cancel it and restart with the ledger.

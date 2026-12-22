@@ -7,8 +7,8 @@
 **Take a ticket to a merged pull request with nobody watching.**
 
 [![Runs in T3 Code](https://img.shields.io/badge/runs%20in-T3%20Code-111)](https://t3.codes)
-[![Builds with Antigravity](https://img.shields.io/badge/builds%20with-Antigravity-111)](#requirements)
-[![Reviews with Codex](https://img.shields.io/badge/reviews%20with-Codex-111)](#roles)
+[![Builds with Claude Code](https://img.shields.io/badge/builds%20with-Claude%20Code-111?logo=claude&logoColor=white)](#requirements)
+[![Reviews with Claude Code](https://img.shields.io/badge/reviews%20with-Claude%20Code-111?logo=claude&logoColor=white)](#roles)
 [![macOS and Linux](https://img.shields.io/badge/platform-macOS%20%7C%20Linux-111)](#requirements)
 [![License: MIT](https://img.shields.io/badge/license-MIT-111)](./LICENSE)
 
@@ -47,8 +47,7 @@ Skills name a role, never a model. [`global/AGENTS.md`](global/AGENTS.md#roles) 
 | Role | Does |
 | --- | --- |
 | Lead | The agent you talk to. Scopes, builds, proves, runs `verify`, files and merges |
-| Advisor | Second opinions on direction, design and security. Never writes the change |
-| Verifier | Reviews a change it did not build for correctness and code quality |
+| Verifier | Reviews a change in a fresh context for correctness and code quality |
 
 ## Skills
 
@@ -56,7 +55,6 @@ Skills name a role, never a model. [`global/AGENTS.md`](global/AGENTS.md#roles) 
 | --- | --- | --- |
 | `develop` and a ticket | [develop](skills/develop/SKILL.md) | The work goes to a merged PR. `develop stop` stops at the merge and walks you through the PR |
 | `verify` | [verify](skills/verify/SKILL.md) | One Verifier review for correctness and code quality, one fix pass; proven bugs block and quality flaws get fixed. Runs on every code change |
-| `advise` | [advise](skills/advise/SKILL.md) | The Advisor checks the direction. Never gates anything |
 | `correct` | [correct](skills/correct/SKILL.md) | Makes a repeated mistake impossible: architecture, then types or lint, then tests, then a rule |
 | `proof harness` | [proof-harness](skills/proof-harness/SKILL.md) | Writes or refreshes a repo's guide to launching, driving and proving the app |
 | `trim` | [trim](skills/trim/SKILL.md) | Cuts a diff to what the behaviour needs, behaviour unchanged |
@@ -66,7 +64,7 @@ Skills name a role, never a model. [`global/AGENTS.md`](global/AGENTS.md#roles) 
 | `catchup` | [catchup](skills/catchup/SKILL.md) | A ranked, read-only briefing of what needs you |
 | `keep`, `site`, `beam`, `hook`, `reach` | [tools](skills/tools/SKILL.md) | Teaches an agent my tools of the same names |
 
-`develop`, `verify`, `advise` and `catchup` need T3 Code and the role models. The Lead runs `verify` inside `develop` and may start `advise` and `correct` on its own when the work calls for it.
+`develop`, `verify` and `catchup` need T3 Code and the role models. The Lead runs `verify` inside `develop` and may start `correct` on its own when the work calls for it.
 
 ## pr-wait
 
@@ -107,7 +105,7 @@ Wire the Claude Code ones in `~/.claude/settings.json`:
 
 ## How it works
 
-<img src="docs/how-a-change-lands.png" alt="You say develop and leave. The Lead scopes, builds, proves, reviews, files, babysits and merges. Through T3 Code, the Advisor is optional on forks or risk, the Verifier reviews bugs and code quality, and a watcher wakes the Lead when the pull request changes. You come back to a report." width="100%">
+<img src="docs/how-a-change-lands.png" alt="You say develop and leave. The Lead scopes, builds, proves, reviews, files, babysits and merges. Through T3 Code, the Verifier reviews bugs and code quality, and a watcher wakes the Lead when the pull request changes. You come back to a report." width="100%">
 
 The Lead works in a T3 Code thread. T3 starts the Verifier and wakes the thread when the PR changes, so nothing polls. [`global/AGENTS.md`](global/AGENTS.md) is the one file every agent reads on every thread, and its [Roles](global/AGENTS.md#roles) section names the model behind each role.
 
