@@ -11,7 +11,7 @@
 - When I refer to earlier work, or you lack context, credentials or a past decision, search my past threads in this workspace (Claude and Codex) before asking or answering.
 - Show screenshots and images inline in this chat.
 - Use `viz` for data charts, benchmarks, comparisons, PR maps and any visual I ask for; its look wins over other chart guidance. Use `explain` when I want to understand how or why something works.
-- Search routing: use `google-maps` MCP (never Exa; keep `search_places` at `pageSize: 5` and `includeExtendedDetails: false` unless reviews/menus are needed) for places, hours, routes and weather; use `exa` MCP `web_search_advanced_exa` (`type: "lite"`, `numResults: 3`, `enableHighlights: true`, `highlightsMaxCharacters: 1000`, using `type: "auto"` only when breaking/live freshness matters) for exact URLs, domain/date-filtered research, and raw docs/specs/code in one call, calling `web_fetch_exa` (≤8,000 total chars) only when you already have a URL or highlights miss the answer; use built-in web search for quick one-shot factual lookups, escalating to `exa` only when you need a verifiable primary URL.
+- Search routing: `google-maps` for places, hours, routes and weather (`pageSize: 5`, no extended details unless I need reviews or menus). `exa` `web_search_advanced_exa` for exact URLs, docs and dated research (`type: "lite"`, 3 results, 1000-character highlights; `"auto"` only for live news), then `web_fetch_exa` if the highlights miss. Built-in web search for quick facts.
 
 ## Roles
 - Skills and rules name a role, not a model. This table is the only place a model is named.
@@ -19,10 +19,11 @@
 - Lead: the agent I am talking to in the thread. I start new work on Claude Opus 5.6, high effort (workspace Claude provider). Scopes, builds, proves, runs `verify`, files and merges.
 - Verifier: Claude Opus 5.6, high effort (workspace Claude provider; always high effort, including the fix-check pass, in a fresh context with no build history). Reviews a change for correctness and code quality.
 - Resolve a role to a provider and model with `orchestrator_capabilities` at the time of use. If a role's model is unavailable, say so and stop; never swap in another role's model.
+- Never delegate anything to Haiku. Fetch and search yourself.
 - The Lead runs `verify` itself, automatically inside `develop` and on any code change; delegates never start it. The Lead may invoke `correct` unasked when the situation warrants it.
 
 ## Messaging and Ownership
-- Commit, push, open and update PRs freely. Messages and ticket or PR comments need my approval of the exact text and destination.
+- Commit, push, open and update PRs freely. Messages and ticket or PR comments need my approval of the exact text and destination, unless the workspace's own file allows sending.
 - On the Mac, read my email from the local Apple Mail cache (`~/Library/Mail`), read-only. Sending still needs my approval.
 
 ## Pull Requests
