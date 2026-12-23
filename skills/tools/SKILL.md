@@ -30,7 +30,10 @@ with `brew install stoffbergie/tap/<tool>`.
 ## beam: localhost on a public URL
 
 - `beam 3000` prints `https://<random>.beam.stoff.dev`. `beam 3000 -- npm run dev` starts the app first. `--name app` asks for `app.beam.stoff.dev`.
-- Runs until stopped: start it in the background. Stop with Ctrl+C or `kill`, not `kill -9`, to free the name at once; a dropped name is held 30 seconds (409 "held").
+- `beam 3000 --background --json` returns once the URL is public and prints one object with `url`, `name`, `target`, `pid`, `log` and `listening`. `listening` is false while nothing answers on the port: start the app before you pass the link on.
+- `beam ls` lists the beams running on this machine. `beam stop <name, port or URL>` stops one, and the app it started, and frees the name at once.
+- Restart your server freely: the URL stays up and answers 502 until the port is back.
+- No Homebrew: `curl -fsSL https://beam.stoff.dev/install.sh | sh` installs to `~/.local/bin`. `curl https://beam.stoff.dev/llms.txt` covers the rest.
 
 ## hook: webhooks
 
