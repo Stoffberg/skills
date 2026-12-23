@@ -11,9 +11,12 @@ with `brew install stoffbergie/tap/<tool>`.
 
 ## keep: files as links
 
-- `keep <file>...` prints one link per file. `cmd 2>&1 | keep - -n out.log` shares output. Zip a folder first.
-- Private: `keep -e --expires 1d --once <file>`. The key is after `#`; pass on the full link.
-- `keep get <link> -o <path>` downloads. `keep ls`, `keep rm <code>`.
+- `keep --no-copy <file>...` prints one link per file. `cmd 2>&1 | keep --no-copy - -n out.log` shares output. Folders go up as one file: `tar -czf docs.tar.gz docs && keep --no-copy docs.tar.gz`.
+- Private: `keep --no-copy -e --expires 1d --once <file>`. The key is after `#`; pass on the full link.
+- Check a `--once` link with `curl -I`. A plain `curl` of the link or its `/raw` address is the one download.
+- `keep get <link>` saves under the original name; `-o folder/` picks the folder and creates it.
+- `keep ls --hide-keys` lists uploads; plain `keep ls` prints the keys too. `keep rm <code>` deletes, only from the machine that uploaded.
+- No Homebrew: `curl -fsSL https://keep.stoff.dev/install.sh | sh` installs to `~/.local/bin`. No CLI: `curl -T report.pdf https://keep.stoff.dev`; `curl https://keep.stoff.dev/llms.txt` covers the rest, encryption included.
 
 ## site: static files on a URL
 
