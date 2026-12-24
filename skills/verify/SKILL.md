@@ -23,7 +23,9 @@ rest for the user. Correct is not the same as needed.
 
 ## Severities
 
-- `blocker`: the intended behaviour is proven wrong. It needs evidence the
+- `blocker`: the intended behaviour is proven wrong, or the change breaks a
+  release rule in the workspace's or repo's instruction file, such as a new
+  user-facing feature with no feature flag. It needs evidence the
   Lead can run: a failing test, a command with its output, or a named check
   that is violated. "This could happen" cannot block. Low-probability or
   contrived edge cases outside the real workflow are not blockers even if
@@ -33,7 +35,8 @@ rest for the user. Correct is not the same as needed.
   codebase's patterns. Needs a concrete fix or rewrite (no failing test
   required). Not formatting or style nits the linter catches.
 - `remove`: code, tests, guards, options or abstractions the intent does not
-  need. Apply these; they shrink the change.
+  need. Apply these; they shrink the change. Never a feature flag or release
+  gate that an instruction file requires.
 - `later`: everything else. Low-probability or contrived edge cases, rare
   cases, speculative performance, extra compatibility, defensive guards,
   hardening, anything outside the intent. Never fixed in this change; listed
@@ -51,7 +54,9 @@ default branch when there is no PR. Use the same diff command throughout.
 
 Do not stash, discard or include unrelated changes. Limit the review to this
 change's paths; if they don't separate cleanly, stop and ask. State the
-intent and what is out of scope in a sentence or two. Run the covering checks
+intent and what is out of scope in a sentence or two. For a user-facing
+change, also state who will see it once released, what limits that, and the
+release rule it has to follow. Run the covering checks
 first, and do not send code this change breaks.
 
 Subtract before review: read the diff once and delete dead code, unused
@@ -79,8 +84,10 @@ Brief (the delegate gets no history):
 Review only. Do not edit, commit, push, comment on PRs, or start subagents.
 Repo: <abs path> Base: <sha> Intent: <intent> Out of scope: <scope> Checks: <results>
 Evidence: <what was run> -> <what was observed>
+Audience: <who sees it once released, the flag or gate, the release rule and its file; "not user-facing" if so>
 See: git diff <base> [-- <paths>]; git status --short (read untracked).
-First: does the evidence prove the intent? Then read the diff and
+First: does the evidence prove the intent, and does the diff limit the
+audience the way the release rule requires? Then read the diff and
 surrounding code for bugs, broken callers, mismatch with intent, and
 structural code quality (readability, control flow, naming, codebase fit).
 Separate proven defects in the intended workflow and real structural
@@ -88,6 +95,7 @@ code-quality flaws from low-probability or defensive edge cases (always mark
 edge cases `later`, never `blocker`).
 blocker = intent proven wrong in the real workflow. Attach a failing test, a command and its
 output, or the named check violated, that I can run. No evidence, no blocker.
+A broken release rule is also a blocker: quote the rule and the ungated line.
 quality = structural code-quality flaw (control flow, naming, abstraction, codebase fit). Attach a concrete fix; no failing test needed.
 remove = code, tests, guards, options, abstractions the intent does not need.
 later = rest: low-probability or contrived edge cases, rare cases, perf, compat, guards, hardening, outside intent.

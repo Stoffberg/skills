@@ -62,8 +62,11 @@ PR unmerged and start the final message with the question.
    PR's diff, threads and checks, or the branch and its ticket key. Check the
    default branch does not already solve it. State the goal and what is out
    of scope in a sentence or two. The goal is the outcome landing, including
-   the follow-up PRs, bumps and releases it needs. Move an unstarted ticket
-   to In Progress.
+   the follow-up PRs, bumps and releases it needs. For a new user-facing
+   feature, also settle who sees it first, which feature flag controls that,
+   and what each environment needs before it works, following the workspace's
+   release rules. A plan or permission check is not a flag. Move an unstarted
+   ticket to In Progress.
 2. **Build** the smallest change that completes the goal.
 3. **Prove** every behaviour change with evidence you observed this session.
    Look for the repo's proof harness first: `.agents/skills/verify-<app>/`
@@ -79,7 +82,9 @@ PR unmerged and start the final message with the question.
 4. **Review.** Run `verify` on the full diff, every time the code changes.
    Skip it only for docs, copy or config-only changes.
 5. **File.** Write the PR title and description with the `writing` skill:
-   the problem, the fix, one line on proof. Link the ticket the way the
+   the problem, the fix, one line on proof. For a new user-facing feature,
+   add who can see it, its flag, and what each environment still needs, such
+   as an admin deploy. Link the ticket the way the
    repo's recent PRs do and move it to In Review. Open a real PR, not a
    draft.
 6. **Babysit.** Handle existing checks and threads, then
@@ -94,7 +99,8 @@ PR unmerged and start the final message with the question.
    branch; the watcher does not report BEHIND. Never wait for reviews, and
    never re-watch in a tight loop. With no PR watcher, go to the report.
 7. **Merge** when all of this is true on the latest head: proof covers the
-   whole diff; for code, `verify` passed on the current diff (any change
+   whole diff; a new user-facing feature is behind the flag the workspace
+   requires; for code, `verify` passed on the current diff (any change
    since, including conflict fixes, needs another pass; a clean rebase does
    not); required checks are green; every review comment is fixed or has a
    drafted reply; no human review requests changes; and the branch is up to
