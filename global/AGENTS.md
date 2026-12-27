@@ -17,6 +17,7 @@
 - When I say something merged or got approved, verify it, rebase whatever stacks on it, watch the deploy, test it in dev, then tell me the next step.
 
 ## Code
+- Search first (`rg -n`), then read only the lines you need. Read a whole file only when it is small or you are about to edit it, and never print several whole files in one command. For long inputs (transcripts, logs, specs), write the action items to a scratch file before opening code.
 - Make the smallest demonstrated root-cause fix in the codebase's style. No speculative hardening.
 - Prove the real user workflow end to end before calling it working; add unit or integration tests only when I ask.
 - Prioritise readability over brevity: clear names, explicit control flow, and named options; no nested ternaries, dense expressions, or premature abstractions.
