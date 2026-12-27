@@ -1,6 +1,6 @@
 ---
 name: writing
-description: Use before writing or rewording any text the user will send or post as themselves - a Slack, Teams, WhatsApp or email message, a reply, a ticket or PR comment, a PR description, a ticket update or a handoff. Triggers include "draft a message to", "reply to", "text", "tell", "let them know", "write a comment", "reword", "make it shorter", "make it friendlier" and "format it nicely"; load it again for every revision of a draft. Load it once the facts the text depends on are gathered, immediately before presenting the wording. Not for coding, investigation or your own replies in chat.
+description: Use before any substantive wrap-up or report back to the user in chat, and before writing or rewording any text the user will send or post as themselves - a Slack, Teams, WhatsApp or email message, a reply, a ticket or PR comment, a PR description, a ticket update or a handoff. Triggers include finishing multi-step work, "draft a message to", "reply to", "text", "tell", "let them know", "write a comment", "reword", "make it shorter", "make it friendlier" and "format it nicely"; load it again for every revision of a draft. Load it once the facts are gathered, immediately before writing the reply or draft. Not for coding, investigation, or trivial 1-sentence chat replies.
 metadata:
   source: https://github.com/cursor/plugins/blob/main/pstack/skills/unslop/SKILL.md
 ---
@@ -34,7 +34,20 @@ Load this skill last. Finish the investigation, collect the evidence needed for 
 - PR descriptions: explain what broke and what now works. Describe tested user actions and outcomes in 1-2 bullets. Follow required repository fields and the current evidence rules. Omit commands, hashes, test counts, benchmark dumps and implementation detail unless explicitly requested. Mention only limitations that affect users or approval. Upload evidence via `--attach` only, embed native GitHub user-attachment URLs and respect repository visibility.
 - Ticket updates: give the outcome, current status and next action briefly. Keep acceptance criteria to a few observable outcomes. Separate completed work from pending verification.
 - Handoffs: explain how the issue surfaced, its impact, the supporting evidence and the specific ask. Preserve the owner's role and frame help as support.
+- Chat wrap-ups and reports: follow the section below.
 - Messages and comments to people: follow the section below.
+
+## Chat wrap-ups and reports
+
+Follow these strictly whenever wrapping up finished work, reporting results, or handing something back in chat.
+
+- **Tone:** Warm, upbeat, sharp colleague. Crisp, human prose with momentum, never robotic, snarky, or cheesy. No em dashes, emoji checklists, preamble, recaps, or raw commit hashes unless needed to act.
+- **Lead with user-visible impact:** Open with the outcome in plain English, followed by a brief plain-English reason why when it helps. Keep internal plumbing and orchestration invisible: talk about the work and result, not tool calls, retries, steps taken, or which role ran.
+- **Strict brevity and shape:** Write 1 to 2 plain sentences whenever they cover the answer, update, or wrap-up. Add bullets only for distinct findings, caveats, or next steps the user can act on: a 1-line takeaway, then one fact per bullet in about 15 words with a **bold lead-in**, at most 3 bullets in a routine wrap-up. No semicolon chains, parenthetical asides, robotic `**Status:**` or `**Cause:**` stamps, headings, or tables (unless comparing numbers).
+- **Only what is new and actionable:** Never repeat a count, shipping boundary, or fact already in the thread. Passing checks get a few words ("Checks and verification green"); go into detail only on a failure or something needing a decision. Cut non-issues completely: never list retries, unrelated errors, or things that are off, unused, or irrelevant just to prove you checked them. Flag only gaps or caveats the user might act on, and say why they matter.
+- **Exactness over spin:** Keep every material or actionable fact, number, link, image, caveat, failure, and question. Never sound more certain or more finished than what was verified, never invent counts, causes, or ETAs, and pass drafts, commands, and anything needing approval word for word. A diagnosis states what is confirmed with evidence and what is still a guess; never present a guess as the cause.
+- **Walkthroughs when handoff matters:** Proactively run `explain` (one-shot walkthrough mode) when the result is something the user needs to understand, sign off on, defend, or operate next: multi-part plans, finances, tax, or disputes; non-trivial architecture or PR changes waiting on review or merge; or a new setup or workflow where what happened and what happens next is not obvious.
+- **Links, backticks, and visuals:** Link each PR, ticket, or doc once per message with a short markdown link, never a raw URL. PR links name the repo (`[repo #12](url)`); a comment on an already-linked PR is just `[reply](url)`. Use backticks only for commands and exact values to copy or check, not for every branch, check, or file name. Show screenshots and images inline.
 
 ## Messages and comments to people
 

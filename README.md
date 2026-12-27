@@ -35,7 +35,7 @@ This is my live setup: the skills, global instructions and scripts I run my agen
 ## Requirements
 
 - **T3 Code.** It is important to run this in [T3 Code](https://t3.codes). The skills start reviewers and wait on pull requests through T3's tools.
-- **Access to every model in the [Roles](global/AGENTS.md#roles) section.** The Voice translates and communicates, the Lead builds, the Verifier reviews. No role's model is swapped for another role's.
+- **Access to every model in the [Roles](global/AGENTS.md#roles) section.** The Lead builds, the Verifier reviews. No role's model is swapped for another role's.
 - **macOS or Linux**, with `gh`, `jq` and `python3`.
 
 `ws` appears in a few skills and is not included. It is a private wrapper that picks the right account for the folder I am in. Plain `gh` and `git` do the same job with one account.
@@ -46,8 +46,7 @@ Skills name a role, never a model. [`global/AGENTS.md`](global/AGENTS.md#roles) 
 
 | Role | Does |
 | --- | --- |
-| Voice | The agent you talk to. Shapes your requests, handles conversation and explanations directly, and translates the Lead's progress and results |
-| Lead | Does all the work. Scopes, builds, proves, runs `verify`, files and merges |
+| Lead | The agent you talk to. Does the work itself: scopes, builds, proves, runs `verify`, files and merges |
 | Verifier | Reviews a change in a fresh context for correctness and code quality |
 
 ## Skills
@@ -61,7 +60,7 @@ Skills name a role, never a model. [`global/AGENTS.md`](global/AGENTS.md#roles) 
 | `trim` | [trim](skills/trim/SKILL.md) | Cuts a diff to what the behaviour needs, behaviour unchanged |
 | `explain` | [explain](skills/explain/SKILL.md) | Calibrates to your gaps and goal, then teaches with real annotated screenshots |
 | `viz` | [viz](skills/viz/SKILL.md) | A chart, PR map, diagram or spike page in black, gray and white |
-| `draft a message to` | [writing](skills/writing/SKILL.md) | Plain text in the right register, waiting for your approval |
+| wrap-ups, or `draft a message to` | [writing](skills/writing/SKILL.md) | Strict wrap-up formatting in chat, and plain-text drafts in the right register |
 | `catchup` | [catchup](skills/catchup/SKILL.md) | A ranked, read-only briefing of what needs you |
 | `keep`, `site`, `beam`, `hook`, `reach` | [tools](skills/tools/SKILL.md) | Teaches an agent my tools of the same names |
 
@@ -108,7 +107,7 @@ Wire the Claude Code ones in `~/.claude/settings.json`:
 
 <img src="docs/how-a-change-lands.png" alt="You say develop and leave. The Lead scopes, builds, proves, reviews, files, babysits and merges. Through T3 Code, the Verifier reviews bugs and code quality, and a watcher wakes the Lead when the pull request changes. You come back to a report." width="100%">
 
-You talk to the Voice in a T3 Code thread, and it runs the Lead underneath. T3 starts the Verifier and wakes the thread when the PR changes, so nothing polls. [`global/AGENTS.md`](global/AGENTS.md) is the one file every agent reads on every thread, and its [Roles](global/AGENTS.md#roles) section names the model behind each role.
+The Lead works directly in a T3 Code thread. T3 starts the Verifier and wakes the thread when the PR changes, so nothing polls. [`global/AGENTS.md`](global/AGENTS.md) is the one file every agent reads on every thread, and its [Roles](global/AGENTS.md#roles) section names the model behind each role.
 
 ## Install
 
