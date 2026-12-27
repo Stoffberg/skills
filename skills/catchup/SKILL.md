@@ -10,7 +10,7 @@ including live and production records. It does not authorize sending
 messages, changing tickets, editing code, merging, deploying, running
 migrations, or changing records.
 
-The Lead runs it directly. Hand a slice to a delegate only when a source has
+Run it directly. Hand a slice to a delegate only when a source has
 no local cache or CLI, such as a closed desktop app that needs computer use.
 
 ## 1. Scope

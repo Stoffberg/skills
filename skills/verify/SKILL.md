@@ -1,6 +1,6 @@
 ---
 name: verify
-description: Review a code change with the Verifier for correctness and code quality - one review, one fix pass; proven bugs block and structural code-quality flaws get fixed. Runs automatically inside develop and before calling any code change done or filing/updating a PR; also when the user says "verify".
+description: Review a code change with the Verifier for correctness and code quality - one review, one fix pass; proven bugs block and structural code-quality flaws get fixed. Runs automatically inside develop and when the user says "verify".
 ---
 
 # Verify
@@ -25,8 +25,8 @@ rest for the user. Correct is not the same as needed.
 
 - `blocker`: the intended behaviour is proven wrong, or the change breaks a
   release rule in the workspace's or repo's instruction file, such as a new
-  user-facing feature with no feature flag. It needs evidence the
-  Lead can run: a failing test, a command with its output, or a named check
+  user-facing feature with no feature flag. It needs evidence you can run:
+  a failing test, a command with its output, or a named check
   that is violated. "This could happen" cannot block. Low-probability or
   contrived edge cases outside the real workflow are not blockers even if
   technically reproducible; classify those as `later`.
@@ -71,7 +71,7 @@ Write down the proof you already have: what you ran and what you observed.
 
 Use the Verifier from the Roles section of the global instructions, unless the
 user named a model, with a fresh delegate for the review and for the check.
-Pass the exact options from the Roles table (high effort, never fast mode).
+Pass the exact options from the Roles table (high effort).
 If nothing can run the Verifier, report the blocker; do not substitute
 another role's model.
 

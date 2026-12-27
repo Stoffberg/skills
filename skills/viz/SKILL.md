@@ -1,6 +1,6 @@
 ---
 name: viz
-description: House style for data charts, benchmarks, before/after comparisons, stat cards, dashboards, PR maps, spike pages that lay out a decision for a team, and any diagram or visual the user explicitly asks for - interactive by default. Use before drawing any of them, in chat or for a PR, doc or post, and when the user says "viz", "visualise", "chart this", "diagram this", "spike" or "decision record". Also use it, unasked, to draw a PR map whenever the user asks to see their PRs or work, and right after you open or update several PRs. Not for questions about how or why something works; use explain for those. Its look wins over any other chart or diagram styling guidance.
+description: House style for data charts, benchmarks, before/after comparisons, stat cards, dashboards, PR maps, spike pages that lay out a decision for a team, and any diagram or visual the user explicitly asks for - interactive by default. Use before drawing any of them, in chat or for a PR, doc or post, and when the user says "viz", "visualise", "chart this", "diagram this", "spike" or "decision record". Also use it, unasked, to draw a PR map whenever the user asks to see their PRs or work, and right after you open or update several PRs. Its look wins over any other chart or diagram styling guidance.
 ---
 
 # viz
@@ -8,9 +8,6 @@ description: House style for data charts, benchmarks, before/after comparisons, 
 Black, gray and white. One idea per picture. The thing that matters is solid
 white; everything else is outlined, hatched, dashed or dim. Colour appears
 only to report state.
-
-When the user wants to understand how or why something works, use `explain`
-instead; it calls on this skill only when a rendered picture really helps.
 
 ## 1. Decide what it says
 

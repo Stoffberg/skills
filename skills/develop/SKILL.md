@@ -1,6 +1,6 @@
 ---
 name: develop
-description: Trigger this if the user says "develop", "full send", "full stop" or "develop stop", even as a closing "Full stop." that reads like emphasis. Takes work - a ticket link, a PR, a branch, or the change in this thread - to a merged PR with nobody watching - scope, build, prove, verify, file, babysit, merge. In stop mode it stops before the merge and hands over a walkthrough of the PR.
+description: Trigger this if the user says "develop", "full send", "full stop" or "develop stop", even as a closing "Full stop." that reads like emphasis. Takes work - a ticket link, a PR, a branch, or the change in this thread - to a merged PR with nobody watching - scope, build, prove, verify, file, babysit, merge. In stop mode it stops before the merge and reports each PR's state.
 ---
 
 # Develop
@@ -49,11 +49,6 @@ result, the work is someone else's ticket or PR, or another PR or the default
 branch already solves it. Unwatch first, and put the links, the blocker and
 your recommended option in the question. With no question tool, leave every
 PR unmerged and start the final message with the question.
-
-## Other skills, unasked
-
-- `correct` when a mistake class repeats in this work, or the user corrects
-  the same thing twice.
 
 ## Steps
 
@@ -134,11 +129,7 @@ report that instead. Each PR is one of:
   the actual blocker. Never wait for it.
 - **Blocked:** what prevents readiness, what you tried, and what is needed.
 
-Then send the report, and after it a walkthrough of each PR for a reader with
-no context, in `explain`'s one-shot walkthrough mode: what broke or was
-needed, the critical path of the change, what changed in each area, the
-proof, and what specifically deserves the user's attention before they press
-merge.
+Then send the report.
 
 ## Report
 

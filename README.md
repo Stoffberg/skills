@@ -53,18 +53,15 @@ Skills name a role, never a model. [`global/AGENTS.md`](global/AGENTS.md#roles) 
 
 | Say this | Skill | What happens |
 | --- | --- | --- |
-| `develop` and a ticket | [develop](skills/develop/SKILL.md) | The work goes to a merged PR. `develop stop` stops at the merge and walks you through the PR |
-| `verify` | [verify](skills/verify/SKILL.md) | One Verifier review for correctness and code quality, one fix pass; proven bugs block and quality flaws get fixed. Runs on every code change |
-| `correct` | [correct](skills/correct/SKILL.md) | Makes a repeated mistake impossible: architecture, then types or lint, then tests, then a rule |
+| `develop` and a ticket | [develop](skills/develop/SKILL.md) | The work goes to a merged PR. `develop stop` stops at the merge and reports each PR's state |
+| `verify` | [verify](skills/verify/SKILL.md) | One Verifier review for correctness and code quality, one fix pass; proven bugs block and quality flaws get fixed. Runs inside `develop` or when asked |
 | `proof harness` | [proof-harness](skills/proof-harness/SKILL.md) | Writes or refreshes a repo's guide to launching, driving and proving the app |
-| `trim` | [trim](skills/trim/SKILL.md) | Cuts a diff to what the behaviour needs, behaviour unchanged |
-| `explain` | [explain](skills/explain/SKILL.md) | Calibrates to your gaps and goal, then teaches with real annotated screenshots |
 | `viz` | [viz](skills/viz/SKILL.md) | A chart, PR map, diagram or spike page in black, gray and white |
 | wrap-ups, or `draft a message to` | [writing](skills/writing/SKILL.md) | Strict wrap-up formatting in chat, and plain-text drafts in the right register |
 | `catchup` | [catchup](skills/catchup/SKILL.md) | A ranked, read-only briefing of what needs you |
 | `keep`, `site`, `beam`, `hook`, `reach` | [tools](skills/tools/SKILL.md) | Teaches an agent my tools of the same names |
 
-`develop`, `verify` and `catchup` need T3 Code and the role models. The Lead runs `verify` inside `develop` and may start `correct` on its own when the work calls for it.
+`develop`, `verify` and `catchup` need T3 Code and the Verifier model. `develop` runs `verify` automatically.
 
 ## pr-wait
 
@@ -125,4 +122,4 @@ It copies `global/AGENTS.md` to `CLAUDE.md` in every `~/.claude` and `~/.claude_
 
 [MIT](./LICENSE) © Dirk Beukes. Use anything here.
 
-`writing` and `correct` started from the unslop and correct skills in [cursor/plugins](https://github.com/cursor/plugins).
+`writing` started from the unslop skill in [cursor/plugins](https://github.com/cursor/plugins).
