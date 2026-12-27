@@ -83,7 +83,6 @@ Rules a script can check live in [`hooks/`](hooks), not in the instructions. For
 | Hook | Runs before | Does |
 | --- | --- | --- |
 | [check-pr-watch.sh](hooks/claude/check-pr-watch.sh) | `watch_pull_request` | Sends PRs T3 cannot read to `pr-wait` |
-| [refuse-bulk-delete.sh](hooks/claude/refuse-bulk-delete.sh) | `Bash` | Refuses deleting branches, tags or worktrees by pattern or loop |
 | [wait-for-room.sh](hooks/claude/wait-for-room.sh) | `Bash` | Holds an install, build or test run until a shared Linux machine has room |
 
 [`hooks/codex/enforce_long_wait.py`](hooks/codex/enforce_long_wait.py) turns Codex's short polling waits into one long wait.
@@ -93,10 +92,7 @@ Wire the Claude Code ones in `~/.claude/settings.json`:
 ```json
 "PreToolUse": [
   { "matcher": "mcp__t3-code__watch_pull_request", "hooks": [{ "type": "command", "command": "~/skills/hooks/claude/check-pr-watch.sh" }] },
-  { "matcher": "Bash", "hooks": [
-    { "type": "command", "command": "~/skills/hooks/claude/refuse-bulk-delete.sh" },
-    { "type": "command", "command": "~/skills/hooks/claude/wait-for-room.sh", "timeout": 600 }
-  ] }
+  { "matcher": "Bash", "hooks": [{ "type": "command", "command": "~/skills/hooks/claude/wait-for-room.sh", "timeout": 600 }] }
 ]
 ```
 
