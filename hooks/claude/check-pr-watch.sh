@@ -13,7 +13,9 @@ fi
 host="${host:-github.com}"
 
 refuse() {
-  echo "T3's watcher cannot read $1. Run \`pr-wait <url>\` in the background instead, as the global instructions describe." >&2
+  cat >&2 <<EOF
+T3's watcher cannot read $1. Run \`pr-wait <url>\` in the background with a two-hour timeout, hold the thread with \`t3_background_wait\`, and re-arm after each report. Pick events with \`--on\` (\`pr-wait --help\` lists them). Stop when the PR is finished, when only human review is left, or after one report of no change.
+EOF
   exit 2
 }
 
