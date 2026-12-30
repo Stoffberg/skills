@@ -45,6 +45,8 @@ with `brew install stoffbergie/tap/<tool>`.
 ## reach: a shell on another machine
 
 - The user runs `curl -sS https://reach.stoff.dev | sh` (Windows: `irm https://reach.stoff.dev | iex`) on the target and sends you the 8-character code.
+- Person not at the machine yet: `curl -sS -X POST https://reach.stoff.dev/prepare -H 'Accept: application/json'` returns the code and the line to send them (`sh`, `powershell`, or `link` when you don't know the system). They send nothing back. It works once, within 24 hours; the 2-hour session starts when they connect.
+- Then run `curl -fsS --retry 300 --retry-delay 1 https://reach.stoff.dev/<code> -d 'echo connected'` in the background: it finishes the moment they connect. Queue work after it with `&&`, one curl per command.
 - `curl https://reach.stoff.dev/<code>` first: `shell` says sh or PowerShell.
 - `curl https://reach.stoff.dev/<code> -H 'Accept: application/json' -d '<command>'` returns `exitCode`, `stdout`, `stderr`. Add `?cwd=/path&timeout=50`; exit 124 is a timeout. Scripts: `--data-binary @script.sh`, since `-d` strips newlines.
 - The code is the only key. End with `curl -X DELETE https://reach.stoff.dev/<code>`.
